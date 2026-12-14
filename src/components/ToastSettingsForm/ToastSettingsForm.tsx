@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { ToastSettings, DEFAULT_TOAST_SETTINGS } from "../../types";
-import { TOAST_PRESETS, TOAST_LIMITS } from "../../constants/toastPresets";
+import { TOAST_LIMITS } from "../../constants/toastLimits";
 import { TOAST_STYLE_COLORS } from "../../constants/toastThemes";
 import {
   saveToastSettings,
@@ -8,7 +8,9 @@ import {
   normalizeToastSettings,
 } from "../../utils/toastSettings";
 import { load } from "@tauri-apps/plugin-store";
+import { listen } from "@tauri-apps/api/event";
 import ToastPreview from "../ToastPreview/ToastPreview.tsx";
+import StatusMessage from "../StatusMessage/StatusMessage.tsx";
 
 function ColorField({
   label,
@@ -89,11 +91,17 @@ function RangeField({
   );
 }
 
-function ToastSettingsForm() {
+type ToastSettingsFormProps = {
+  /** Dentro un contenitore che ha già bordo e padding (pannello di gioco). */
+  embedded?: boolean;
+};
+
+function ToastSettingsForm({ embedded = false }: ToastSettingsFormProps) {
   const [settings, setSettings] = useState<ToastSettings>(
     DEFAULT_TOAST_SETTINGS,
   );
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -108,26 +116,49 @@ function ToastSettingsForm() {
     })();
   }, []);
 
+  // La conferma di salvataggio sparisce da sola dopo qualche secondo.
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 2500);
+    return () => clearTimeout(timer);
+  }, [saved]);
+
+  // Le altre finestre (Impostazioni e pannello) salvano sullo stesso file:
+  // allinearsi all'evento evita che un form aperto riscriva valori vecchi.
+  useEffect(() => {
+    const unlistenPromise = listen<ToastSettings>(
+      "toast-settings-updated",
+      (event) => setSettings(normalizeToastSettings(event.payload)),
+    );
+    return () => {
+      void unlistenPromise.then((unlisten) => unlisten());
+    };
+  }, []);
+
+  const mutateSettings = (
+    mutate: (prev: ToastSettings) => ToastSettings,
+  ) => {
+    setSaved(false);
+    setSettings(mutate);
+  };
+
   const update = <K extends keyof ToastSettings>(
     key: K,
     value: ToastSettings[K],
-  ) => setSettings((prev) => ({ ...prev, [key]: value }));
-
-  const applyPreset = (presetName: string) => {
-    const preset = TOAST_PRESETS.find((p) => p.name === presetName);
-    if (preset) {
-      setSettings(preset.settings); // sovrascrive tutto, posizione inclusa
-    }
-  };
+  ) => mutateSettings((prev) => ({ ...prev, [key]: value }));
 
   // Cambiare stile riporta i colori della tavolozza dello stile scelto:
   // le vecchie tinte (es. classico bianco/nero) non hanno senso su PS5.
   const applyStyle = (style: ToastSettings["style"]) => {
-    setSettings((prev) => ({ ...prev, style, ...TOAST_STYLE_COLORS[style] }));
+    mutateSettings((prev) => ({
+      ...prev,
+      style,
+      ...TOAST_STYLE_COLORS[style],
+    }));
   };
 
   const resetColors = () => {
-    setSettings((prev) => ({ ...prev, ...TOAST_STYLE_COLORS[prev.style] }));
+    mutateSettings((prev) => ({ ...prev, ...TOAST_STYLE_COLORS[prev.style] }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -137,54 +168,40 @@ function ToastSettingsForm() {
     setSettings(clamped); // riflette subito eventuali correzioni nel form
     try {
       await saveToastSettings(clamped);
+      setSaved(true);
     } catch (err) {
       console.error("Salvataggio impostazioni toast fallito:", err);
+      setSaved(false);
       setError("Salvataggio non riuscito. Riprova.");
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <div className="sticky top-0 z-10 -mx-4 -mt-1 border-b border-ink-700/70 bg-ink-850 px-4 pb-3 pt-1 md:-mx-5 md:px-5">
+      <div
+        className={
+          embedded
+            ? "sticky top-0 z-10 rounded border border-ink-700 bg-ink-850 px-3 pb-3 pt-3"
+            : "sticky top-0 z-10 -mx-4 -mt-1 border-b border-ink-700/70 bg-ink-850 px-4 pb-3 pt-1 md:-mx-5 md:px-5"
+        }
+      >
         <ToastPreview settings={settings} />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 sm:col-span-2">
-          <span className="label">Preset</span>
-          <select
-            defaultValue=""
-            onChange={(e) => e.target.value && applyPreset(e.target.value)}
-            className="field"
-          >
-            <option value="" disabled>
-              Scegli un preset...
-            </option>
-            {TOAST_PRESETS.map((preset) => (
-              <option key={preset.name} value={preset.name}>
-                {preset.name}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="flex flex-col gap-1.5 sm:col-span-2">
-          <span className="label">Stile toast</span>
-          <select
-            value={settings.style}
-            onChange={(e) =>
-              applyStyle(e.target.value as ToastSettings["style"])
-            }
-            className="field"
-          >
-            <option value="classic">Classico</option>
-            <option value="ra">RetroAchievements</option>
-            <option value="ps4">PlayStation 4</option>
-            <option value="ps5">PlayStation 5</option>
-            <option value="xbox360">Xbox 360</option>
-          </select>
-        </label>
-      </div>
+      <label className="flex flex-col gap-1.5">
+        <span className="label">Stile toast</span>
+        <select
+          value={settings.style}
+          onChange={(e) => applyStyle(e.target.value as ToastSettings["style"])}
+          className="field"
+        >
+          <option value="classic">Classico</option>
+          <option value="ra">RetroAchievements</option>
+          <option value="ps4">PlayStation 4</option>
+          <option value="ps5">PlayStation 5</option>
+          <option value="xbox360">Xbox 360</option>
+        </select>
+      </label>
 
       <div className="flex flex-col gap-3 border-t border-ink-700/70 pt-5">
         <div>
@@ -327,12 +344,12 @@ function ToastSettingsForm() {
         <button type="submit" className="btn-primary">
           Salva
         </button>
-        {error && (
-          <span className="flex items-center gap-2 text-sm text-danger">
-            <span className="status-dot bg-danger" />
-            {error}
-          </span>
+        {saved && !error && (
+          <StatusMessage tone="success" role="status">
+            Impostazioni salvate.
+          </StatusMessage>
         )}
+        {error && <StatusMessage>{error}</StatusMessage>}
       </div>
     </form>
   );

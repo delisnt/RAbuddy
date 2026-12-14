@@ -99,7 +99,9 @@ Registrati in `invoke_handler`:
 | `get_notifications_muted` / `set_notifications_muted` | `muted: boolean` | `bool` / `()` | Silenzia i toast; emette `notifications-muted` verso l'overlay. |
 | `close_panel` | — | `()` | Chiude il pannello (Esc) e restituisce il focus all'emulatore. |
 | `simulate_achievement` | `cheevo: Achievement` | - | Emette `achievement-sent` (usato dalla Dashboard per provare i toast); aggiorna lo storico in memoria ma non scrive `history.json`. |
+| `test_achievement` | `cheevo: Achievement` | — | Emette `achievement-sent` senza registrarlo nello storico: è il comando dei pulsanti «Prova» del pannello. |
 | `simulate_game_status` | `status: GameStatus` | — | Emette `game-loaded`. |
+| `simulate_game_completed` | `status: GameStatus` | — | Emette `game-completed`: prova il toast del 100% senza aspettare il watcher. |
 
 ## Watcher dei log
 

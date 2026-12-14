@@ -49,9 +49,13 @@ pub(crate) fn hide_overlay(app: &AppHandle) {
 }
 
 /// Mostra l'overlay senza cercare l'emulatore: serve ai comandi di simulazione
-/// della Dashboard, che non hanno una finestra di gioco a cui agganciarsi.
+/// della Dashboard e del pannello, che non hanno una finestra di gioco a cui
+/// agganciarsi.
 pub(crate) fn show_overlay(app: &AppHandle) {
     if let Some(window) = app.get_webview_window(OVERLAY_WINDOW) {
+        // I test partono dal pannello, che è anch'esso sempre in primo piano:
+        // rialzare l'overlay evita che il toast finisca dietro la sua scheda.
+        let _ = window.set_always_on_top(true);
         let _ = window.show();
     }
 }

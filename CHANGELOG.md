@@ -13,6 +13,11 @@ segue [SemVer](https://semver.org/lang/it/).
   la stessa combo, Esc o un clic, e restituisce il focus al gioco. Mostra
   progresso, obiettivi ancora da sbloccare, durata e sblocchi della sessione e
   un pulsante per silenziare i toast fino a fine gioco.
+- Scheda **Toast** nel pannello: le stesse impostazioni di aspetto delle
+  Impostazioni (anteprima compresa) e tre prove che mandano toast veri
+  all'overlay (achievement, stato gioco, completamento) senza toccare lo
+  storico; il backend ha i nuovi comandi `test_achievement` e
+  `simulate_game_completed`.
 - Apertura automatica del pannello all'avvio del gioco (spenta di default).
 - Il pannello non si apre, e la finestra principale non si nasconde, se
   l'emulatore non è in primo piano o è in schermo intero esclusivo: in quel caso

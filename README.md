@@ -67,6 +67,11 @@ il focus torna al gioco. Il pannello mostra:
 - la durata della sessione e gli sblocchi fatti;
 - il pulsante **Silenzia notifiche**, che nasconde i toast fino a fine gioco.
 
+Nella scheda **Toast** dello stesso pannello si personalizza l'aspetto delle
+notifiche (stile, colori, posizione, durata e misure, con anteprima) e si
+mandano toast di prova veri all'overlay: achievement, stato gioco e
+completamento.
+
 Dalle **Impostazioni → Pannello di gioco**:
 
 - si cambia la combinazione: un tasto F oppure una combinazione con Ctrl, Alt,

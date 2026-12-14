@@ -82,6 +82,10 @@ la client area dell'emulatore, riceve mouse e tastiera e prende il focus.
 - **Scheda del gioco**: titolo, progresso, obiettivi ancora da sbloccare (letti
   dalla stessa risposta API del progresso), durata e sblocchi della sessione, e
   "Silenzia notifiche" (vale fino a fine gioco).
+- **Scheda Toast**: le stesse impostazioni di aspetto delle Impostazioni
+  (stile, colori, posizione, durata, misure e anteprima) e tre pulsanti di
+  prova — achievement, stato gioco, completamento — che emettono gli eventi
+  del watcher senza toccare lo storico dell'utente.
 
 La webview ha una **CSP esplicita** in `tauri.conf.json`: `default-src 'self'`,
 immagini limitate ai domini RetroAchievements (badge e icone), `style-src` con
@@ -113,8 +117,8 @@ Eventi Tauri usati:
 | `game-loaded` | watcher / `simulate_game_status` | Dashboard e Overlay |
 | `game-progress-updated` | watcher (dopo ogni sblocco) | Dashboard (aggiorna il contatore senza toast) |
 | `game-unloaded` | watcher (chiusura gioco o log sparito) | Dashboard (torna a "Nessun gioco rilevato") |
-| `game-completed` | watcher (ultimo obiettivo sbloccato) | Overlay (toast di completamento) |
-| `achievement-sent` | watcher / `simulate_achievement` | Overlay |
+| `game-completed` | watcher (ultimo obiettivo sbloccato) / `simulate_game_completed` | Overlay (toast di completamento) |
+| `achievement-sent` | watcher / `simulate_achievement` / `test_achievement` | Overlay |
 | `watcher-status` | watcher | Dashboard (stato/errori degli emulatori) |
 | `panel-visibility` | pannello (apertura/chiusura) | Panel (rilegge combo e silenzioso a ogni apertura) |
 | `overlay-mode` | backend (la finestra principale cede il posto al pannello) | Overlay (toast "passato in overlay") |
