@@ -44,7 +44,9 @@ pub fn run() {
         .manage(AppState::default())
         .invoke_handler(tauri::generate_handler![
             commands::simulate_achievement,
+            commands::test_achievement,
             commands::simulate_game_status,
+            commands::simulate_game_completed,
             commands::save_credentials,
             commands::delete_credentials,
             commands::verify_credentials,

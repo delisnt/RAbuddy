@@ -1,5 +1,5 @@
 import { DEFAULT_TOAST_SETTINGS, ToastSettings } from "../types";
-import { TOAST_LIMITS } from "../constants/toastPresets";
+import { TOAST_LIMITS } from "../constants/toastLimits";
 import { TOAST_STYLE_COLORS } from "../constants/toastThemes";
 import { emit } from "@tauri-apps/api/event";
 import { load } from "@tauri-apps/plugin-store";

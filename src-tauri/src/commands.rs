@@ -263,10 +263,27 @@ pub fn simulate_achievement(app: AppHandle, cheevo: Achievement) {
     let _ = app.emit("achievement-sent", cheevo);
 }
 
+/// Emette `achievement-sent` senza registrare l'achievement nello storico:
+/// serve ai pulsanti di prova del pannello, che non devono sporcare gli
+/// achievement recenti dell'utente.
+#[tauri::command]
+pub fn test_achievement(app: AppHandle, cheevo: Achievement) {
+    show_overlay(&app);
+    let _ = app.emit("achievement-sent", cheevo);
+}
+
 #[tauri::command]
 pub fn simulate_game_status(app: AppHandle, status: GameStatus) {
     show_overlay(&app);
     let _ = app.emit("game-loaded", status);
+}
+
+/// Emette `game-completed` per provare il toast del 100% senza aspettare il
+/// watcher (usato dai pulsanti di prova del pannello).
+#[tauri::command]
+pub fn simulate_game_completed(app: AppHandle, status: GameStatus) {
+    show_overlay(&app);
+    let _ = app.emit("game-completed", status);
 }
 
 /// Preferenza: apri il pannello da solo all'avvio del gioco.

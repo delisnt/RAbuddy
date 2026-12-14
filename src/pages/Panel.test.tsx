@@ -9,9 +9,10 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameCard } from "../types";
 
-const { invokeMock, listeners } = vi.hoisted(() => ({
+const { invokeMock, listeners, store } = vi.hoisted(() => ({
   invokeMock: vi.fn(),
   listeners: new Map<string, (event: { payload: unknown }) => void>(),
+  store: { get: vi.fn(() => null), set: vi.fn(), save: vi.fn() },
 }));
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: invokeMock }));
@@ -22,6 +23,10 @@ vi.mock("@tauri-apps/api/event", () => ({
       return Promise.resolve(() => listeners.delete(event));
     },
   ),
+  emit: vi.fn(() => Promise.resolve()),
+}));
+vi.mock("@tauri-apps/plugin-store", () => ({
+  load: vi.fn(() => Promise.resolve(store)),
 }));
 
 import Panel from "./Panel";
@@ -72,6 +77,9 @@ afterEach(() => {
   cleanup();
   listeners.clear();
   invokeMock.mockReset();
+  store.get.mockClear();
+  store.set.mockClear();
+  store.save.mockClear();
 });
 
 describe("Panel", () => {
@@ -230,5 +238,100 @@ describe("Panel", () => {
 
     fireEvent.click(screen.getByRole("dialog").parentElement!);
     expect(invokeMock).toHaveBeenCalledWith("close_panel");
+  });
+
+  it("la scheda Toast mostra impostazioni, anteprima e prove", async () => {
+    render(<Panel />);
+
+    fireEvent.click(screen.getByRole("tab", { name: "Toast" }));
+
+    expect(await screen.findByText("Stile toast")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Prova achievement" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Prova stato gioco" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Prova completamento" }),
+    ).toBeInTheDocument();
+  });
+
+  it("i pulsanti di prova mandano i toast veri all'overlay", async () => {
+    render(<Panel />);
+    fireEvent.click(screen.getByRole("tab", { name: "Toast" }));
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Prova achievement" }),
+    );
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith(
+        "test_achievement",
+        expect.objectContaining({ cheevo: expect.objectContaining({ id: 1 }) }),
+      ),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Prova stato gioco" }));
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("simulate_game_status", {
+        status: expect.objectContaining({ total: 36 }),
+      }),
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Prova completamento" }),
+    );
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("simulate_game_completed", {
+        status: expect.objectContaining({ unlocked: 36 }),
+      }),
+    );
+  });
+
+  it("salva le impostazioni dei toast dalla scheda Toast", async () => {
+    render(<Panel />);
+    fireEvent.click(screen.getByRole("tab", { name: "Toast" }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Salva" }));
+
+    expect(
+      await screen.findByText("Impostazioni salvate."),
+    ).toBeInTheDocument();
+    expect(store.set).toHaveBeenCalledWith("toastSettings", expect.any(Object));
+    expect(store.save).toHaveBeenCalled();
+  });
+
+  it("conserva le modifiche non salvate cambiando scheda", async () => {
+    render(<Panel />);
+    fireEvent.click(screen.getByRole("tab", { name: "Toast" }));
+
+    const style = await screen.findByRole("combobox", {
+      name: /stile toast/i,
+    });
+    fireEvent.change(style, { target: { value: "ps5" } });
+
+    fireEvent.click(screen.getByRole("tab", { name: "Partita" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Toast" }));
+
+    expect(
+      screen.getByRole("combobox", { name: /stile toast/i }),
+    ).toHaveValue("ps5");
+  });
+
+  it("le frecce cambiano scheda", () => {
+    render(<Panel />);
+    const tablist = screen.getByRole("tablist");
+
+    fireEvent.keyDown(tablist, { key: "ArrowRight" });
+    expect(screen.getByRole("tab", { name: "Toast" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+
+    fireEvent.keyDown(tablist, { key: "ArrowLeft" });
+    expect(screen.getByRole("tab", { name: "Partita" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 });

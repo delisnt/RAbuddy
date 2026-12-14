@@ -213,8 +213,3 @@ export type AchievementToastProps = Pick<
   Achievement,
   "title" | "description" | "points" | "badge"
 >;
-
-export type ToastPreset = {
-  name: string;
-  settings: ToastSettings; // ora il preset copre TUTTO, posizione inclusa
-};

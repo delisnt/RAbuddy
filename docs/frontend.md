@@ -12,15 +12,18 @@ src/
 ├── types.ts                 tipi condivisi
 ├── mocks.ts                 dati finti per la Dashboard
 ├── assets/                  badge e trofei (bronze/silver/gold/platinum/cheevo)
-├── constants/toastPresets.ts preset e limiti dei toast
+├── constants/
+│   ├── toastLimits.ts       limiti dei campi toast
+│   └── toastThemes.ts       tavolozze e temi degli stili
 ├── utils/
 │   ├── toastSettings.ts     clamp + salvataggio impostazioni
+│   ├── toastTests.ts        payload e comandi dei toast di prova
 │   └── utils.ts             scelta del trofeo in base ai punti
 ├── store/store.ts           store Zustand
 ├── hooks/                   listener eventi Tauri e timer
 ├── pages/
 │   ├── Overlay.tsx          pagina della finestra overlay
-│   ├── Panel.tsx            pannello di gioco (scheda, silenzia notifiche)
+│   ├── Panel.tsx            pannello di gioco (partita, aspetto e prove dei toast)
 │   └── SettingsPage.tsx     sezione Impostazioni della dashboard
 └── components/
     ├── Dashboard/
@@ -208,6 +211,13 @@ durata configurata.
 2. emette `toast-settings-updated`, così l'overlay aperto si aggiorna subito
    senza riavvio.
 
+Lo stesso form è usato nel pannello di gioco (scheda **Toast**, con la prop
+`embedded` per l'anteprima a tutta larghezza): valgono le stesse impostazioni,
+salvate nello stesso file. Ogni istanza ascolta `toast-settings-updated`, così
+Impostazioni e pannello non si sovrascrivono con valori vecchi. Dopo il
+salvataggio compare la conferma «Impostazioni salvate.», che sparisce da sola
+dopo qualche secondo.
+
 Nel form i valori numerici sono **slider** con valore corrente in oro e limiti
 scritti sotto la barra (la durata è in secondi). L'anteprima in alto è
 **sticky**: resta visibile mentre si scorrono i controlli, ha due tab
@@ -235,10 +245,6 @@ I colori di partenza di ogni stile sono in `TOAST_STYLE_COLORS`
 `#232323` con titolo blu e accento oro, PS4 blu, PS5 bianco, Xbox 360 verde.
 `normalizeToastSettings()` completa le impostazioni salvate prima
 dell'introduzione di `accentColor` usando la tavolozza dello stile.
-
-Preset disponibili (`src/constants/toastPresets.ts`): **Classico**, **Neon**,
-**Minimal**, **Retro CRT**. Un preset sovrascrive *tutte* le impostazioni,
-posizione inclusa.
 
 Scegliere uno stile nel form riporta i colori alla tavolozza di quello stile;
 il pulsante **Ripristina i colori dello stile** fa la stessa cosa senza
@@ -291,9 +297,31 @@ La sezione dashboard mostra:
   in `history.json`, quindi resta anche dopo un riavvio; gli achievement
   salvati prima dell'introduzione di `game_title` mostrano solo le altre righe.
 
-I pulsanti di simulazione (`simulate_achievement` / `simulate_game_status`)
-sono dentro un `details` "Strumenti di sviluppo" visibile solo con
-`import.meta.env.DEV`: non compaiono nella build di produzione.
+I pulsanti di simulazione della Dashboard (`simulate_achievement` /
+`simulate_game_status`) sono dentro un `details` "Strumenti di sviluppo"
+visibile solo con `import.meta.env.DEV`: non compaiono nella build di
+produzione. Il pannello di gioco ha invece prove sempre disponibili, raccolte
+in `src/utils/toastTests.ts` (`test_achievement`, `simulate_game_status`,
+`simulate_game_completed`); `test_achievement` non tocca lo storico.
+
+## Pannello di gioco
+
+`Panel` (finestra `panel`, sopra l'emulatore) ha due schede:
+
+- **Partita** — titolo, icona, progressione, durata e sblocchi della sessione,
+  elenco degli obiettivi ancora da sbloccare e pulsante per silenziare i toast;
+- **Toast** — lo stesso `ToastSettingsForm` delle Impostazioni (stile, colori,
+  posizione, durata e misure) con anteprima, più i pulsanti **Prova
+  achievement**, **Prova stato gioco** e **Prova completamento**: invocano
+  `test_achievement`, `simulate_game_status` e `simulate_game_completed`,
+  quindi il toast passa dalla coda vera dell'overlay con le impostazioni
+  salvate e la prova non entra nello storico. Le schede si cambiano anche con
+  le frecce e il form resta montato, così le modifiche non salvate non si
+  perdono. Se le notifiche sono silenziate la scheda lo segnala, perché i test
+  non comparirebbero.
+
+Esc o la combo chiudono il pannello e riportano il focus al gioco in entrambe
+le schede.
 
 ## Credenziali
 
