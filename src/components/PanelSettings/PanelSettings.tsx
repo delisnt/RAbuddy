@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { commands } from "../../bindings";
 import { formatShortcut, shortcutFromEvent } from "../../utils/shortcut";
 
 function PanelSettings() {
@@ -9,13 +9,13 @@ function PanelSettings() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    invoke<boolean>("get_panel_auto_open")
+    commands.getPanelAutoOpen()
       .then(setAutoOpen)
       .catch((err) => {
         console.error("Lettura apertura automatica fallita:", err);
         setError("Impossibile leggere l'impostazione del pannello.");
       });
-    invoke<string>("get_panel_shortcut")
+    commands.getPanelShortcut()
       .then(setShortcut)
       .catch((err) => {
         console.error("Lettura combo del pannello fallita:", err);
@@ -42,7 +42,7 @@ function PanelSettings() {
 
       setCapturing(false);
       setError(null);
-      invoke<string>("set_panel_shortcut", { shortcut: next })
+      commands.setPanelShortcut(next)
         .then(setShortcut)
         .catch((err) => {
           console.error("Modifica combo del pannello fallita:", err);
@@ -61,7 +61,7 @@ function PanelSettings() {
   const toggle = async (value: boolean) => {
     setError(null);
     try {
-      await invoke("set_panel_auto_open", { enabled: value });
+      await commands.setPanelAutoOpen(value);
       setAutoOpen(value);
     } catch (err) {
       console.error("Modifica apertura automatica fallita:", err);

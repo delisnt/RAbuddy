@@ -1,5 +1,7 @@
 use crate::logging::log_line;
 use serde::{Deserialize, Serialize};
+use specta::Type;
+use specta_typescript::Number;
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::sync::Mutex;
@@ -29,7 +31,7 @@ pub(crate) const LEGACY_API_KEY: &str = "api_key";
 /// Chiave dello store in cui vive il blob DPAPI della API key (mai in chiaro).
 pub(crate) const API_KEY_ENC: &str = "api_key_enc";
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Type)]
 pub struct Achievement {
     pub id: i32,
     pub title: String,
@@ -42,7 +44,7 @@ pub struct Achievement {
     pub game_title: String,
 }
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Type)]
 pub struct GameStatus {
     pub game_id: u32,
     pub game_title: String,
@@ -54,14 +56,17 @@ pub struct GameStatus {
 }
 
 /// Statistiche del profilo RetroAchievements mostrate dalla Dashboard.
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Type)]
 pub struct UserStats {
     pub username: String,
     /// URL dell'avatar del profilo (stringa vuota se assente).
     pub avatar: String,
     /// Secondi Unix dell'ultima lettura delle statistiche.
+    #[specta(type = Number)]
     pub fetched_at: u64,
+    #[specta(type = Number)]
     pub total_points: i64,
+    #[specta(type = Number)]
     pub true_points: i64,
     /// Posizione nella classifica generale, se l'utente è classificato.
     pub rank: Option<u32>,
@@ -78,7 +83,7 @@ pub struct UserStats {
 }
 
 /// Un gioco completato al 100%, con la data del premio.
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Type)]
 pub struct Completion {
     pub title: String,
     pub icon: String,
@@ -97,7 +102,7 @@ pub struct StatsCache {
 /// oppure per nome processo (PCSX2, che cambia titolo col gioco). Le varianti
 /// sono mutuamente esclusive anche nel JSON: `{"windowTitle": "..."}` oppure
 /// `{"processName": "..."}`.
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum WindowTarget {
     WindowTitle(String),
@@ -147,7 +152,7 @@ impl WindowTarget {
 
 /// Configurazione di un singolo emulatore: percorso del log da leggere
 /// e bersaglio da agganciare per l'overlay.
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Type)]
 pub struct EmulatorConfig {
     pub id: String,
     pub name: String,
@@ -164,7 +169,7 @@ fn default_kind() -> String {
 }
 
 /// Un obiettivo non ancora sbloccato, per la scheda del gioco.
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Type)]
 pub struct MissingAchievement {
     pub id: i32,
     pub title: String,
@@ -175,12 +180,13 @@ pub struct MissingAchievement {
 }
 
 /// Scheda del gioco corrente mostrata dal pannello (sola lettura).
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, Type)]
 pub struct GameCard {
     pub status: GameStatus,
     /// Obiettivi ancora da sbloccare, nell'ordine del gioco.
     pub missing: Vec<MissingAchievement>,
     /// Secondi Unix del caricamento del gioco: il frontend ne ricava la durata.
+    #[specta(type = Number)]
     pub started_at: u64,
     /// Obiettivi sbloccati da quando il gioco è stato caricato.
     pub session_unlocks: u32,
@@ -229,16 +235,27 @@ pub struct AppState {
     pub stats_cache: Mutex<Option<StatsCache>>,
 }
 
+/// Stato del watcher di un emulatore.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Type)]
+#[serde(rename_all = "lowercase")]
+pub enum WatcherKind {
+    /// Il log non esiste ancora: il watcher aspetta invece di morire.
+    Waiting,
+    /// Il log esiste ed è seguito in coda.
+    Watching,
+    /// Credenziali mancanti o errore di lettura/API.
+    Error,
+}
+
 /// Stato di un watcher, inviato alla Dashboard con l'evento `watcher-status`.
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Type)]
 pub struct WatcherStatus {
     /// Id dell'emulatore configurato: e' la chiave univoca, perche' due
     /// emulatori possono puntare allo stesso `log_path`.
     pub id: String,
     pub emulator: String,
     pub log_path: String,
-    /// `waiting` (log assente), `watching` (attivo) oppure `error`.
-    pub kind: String,
+    pub kind: WatcherKind,
     pub message: String,
 }
 

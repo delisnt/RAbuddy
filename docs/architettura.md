@@ -128,11 +128,16 @@ Eventi Tauri usati:
 
 ## Modello dati condiviso
 
-I tipi vivono in due posti che devono restare allineati:
+I tipi che attraversano il confine con il backend **si generano**:
 
-- `src/types.ts` (TypeScript) per il frontend;
-- struct `#[derive(Serialize, Deserialize)]` in `src-tauri/src/state.rs` per il
-  backend (i tipi delle API RA stanno in `retroachievements.rs`).
+- le struct `#[derive(Serialize, Deserialize, specta::Type)]` in
+  `src-tauri/src/state.rs` (i tipi delle API RA stanno in
+  `retroachievements.rs`) sono la fonte di verità;
+- `src-tauri/src/bindings.rs` elenca i comandi e genera `src/bindings.ts`
+  (`cargo test`), che contiene `commands`, i tipi e gli eventi built-in;
+- `src/types.ts` ri-esporta i tipi generati con i nomi usati dai componenti e
+  tiene solo ciò che è davvero del frontend (impostazioni, forma dei form,
+  viste). Non si modificano a mano né `src/bindings.ts` né le copie dei tipi.
 
 Le struct Rust usano `#[serde(rename = "...")]` per parlare la stessa lingua
 del frontend (`logPath`, `windowTitle`, `game_title`, ecc.) e, nel caso delle

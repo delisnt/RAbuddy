@@ -1,57 +1,37 @@
-export type Achievement = {
-  id: number;
-  title: string;
-  description: string;
-  type: string;
-  points: number;
-  badge?: string;
-  /** Gioco di provenienza; assente nello storico salvato prima. */
-  game_title?: string;
-};
+/**
+ * Tipi condivisi con il backend Rust.
+ *
+ * Quelli che attraversano davvero il confine (comandi ed eventi) arrivano da
+ * `bindings.ts`, generato da `src-tauri/src/bindings.rs`: non vanno più scritti
+ * a mano. Qui restano solo i tipi del frontend (impostazioni, forma dei form,
+ * viste) e gli alias con i nomi usati dai componenti.
+ */
+import type {
+  Achievement_Serialize,
+  CredentialsInfo_Serialize,
+  EmulatorConfig_Serialize,
+  EmulatorProbe as BackendEmulatorProbe,
+  GameStatus,
+  UserStats_Serialize,
+} from "./bindings";
 
-/** Un gioco completato al 100% nel profilo RetroAchievements. */
-export type Completion = {
-  title: string;
-  icon: string;
-  console_name: string;
-  awarded_at: string;
-};
+export type {
+  Completion,
+  GameCard,
+  GameStatus,
+  MissingAchievement,
+  WatcherStatus,
+  WindowTarget,
+} from "./bindings";
 
-/** Statistiche del profilo mostrate dalla Dashboard. */
-export type UserStats = {
-  username: string;
-  avatar: string;
-  fetched_at: number;
-  total_points: number;
-  true_points: number;
-  rank: number | null;
-  total_ranked: number | null;
-  games_played: number;
-  games_completed: number;
-  games_beaten: number;
-  recent_completions: Completion[];
-};
+/** Achievement come lo manda il backend (evento `achievement-sent`). */
+export type Achievement = Achievement_Serialize;
 
-export type GameStatus = {
-  game_id: number;
-  game_title: string;
-  game_icon: string;
-  unlocked: number;
-  total: number;
-  /** true se il log ha segnalato "hardcore enabled". */
-  hardcore: boolean;
-};
+/** Statistiche del profilo RetroAchievements mostrate dalla Dashboard. */
+export type UserStats = UserStats_Serialize;
 
-/// Stato di un watcher di log, inviato dal backend con l'evento
-/// `watcher-status`.
-export type WatcherStatus = {
-  /** Id dell'emulatore: chiave univoca, due emulatori possono avere lo stesso log. */
-  id: string;
-  emulator: string;
-  log_path: string;
-  kind: "waiting" | "watching" | "error";
-  message: string;
-};
+/** Credenziali salvate: il frontend non riceve mai la API key. */
+export type CredentialsInfo = CredentialsInfo_Serialize;
 
 export type GameStatusToastProps = Pick<
   GameStatus,
@@ -67,12 +47,7 @@ export type WindowTargetKind = "windowTitle" | "processName";
 
 /// Forma in cui il backend salva un emulatore: esattamente uno tra
 /// `windowTitle` e `processName` (enum `WindowTarget` lato Rust).
-export type EmulatorConfigJson = {
-  id: string;
-  name: string;
-  logPath: string;
-  kind: EmulatorKind;
-} & ({ windowTitle: string } | { processName: string });
+export type EmulatorConfigJson = EmulatorConfig_Serialize;
 
 /// Forma usata dal form: il bersaglio è esplicito e sempre valorizzato.
 export type EmulatorConfig = {
@@ -85,15 +60,33 @@ export type EmulatorConfig = {
 };
 
 export function emulatorFromJson(json: EmulatorConfigJson): EmulatorConfig {
-  const isProcess = "processName" in json;
+  const processName = json.processName;
+  const target =
+    typeof processName === "string"
+      ? { targetKind: "processName" as const, targetValue: processName }
+      : { targetKind: "windowTitle" as const, targetValue: json.windowTitle ?? "" };
+
   return {
     id: json.id,
     name: json.name,
     logPath: json.logPath,
-    kind: json.kind,
-    targetKind: isProcess ? "processName" : "windowTitle",
-    targetValue: isProcess ? json.processName : json.windowTitle,
+    kind: isEmulatorKind(json.kind) ? json.kind : "custom",
+    ...target,
   };
+}
+
+/**
+ * Il backend salva `kind` come stringa (accetta configurazioni scritte a mano):
+ * il form invece lavora con i valori che sa mostrare, e uno sconosciuto diventa
+ * "custom" invece di rompere la select.
+ */
+function isEmulatorKind(kind: string): kind is EmulatorKind {
+  return (
+    kind === "retroarch" ||
+    kind === "pcsx2" ||
+    kind === "dolphin" ||
+    kind === "custom"
+  );
 }
 
 export function emulatorToJson(emu: EmulatorConfig): EmulatorConfigJson {
@@ -101,14 +94,8 @@ export function emulatorToJson(emu: EmulatorConfig): EmulatorConfigJson {
   return { ...rest, [targetKind]: targetValue } as EmulatorConfigJson;
 }
 
-/** Esito di "Prova aggancio": log leggibile e finestra trovata. */
-export type EmulatorProbe = {
-  log_path: string;
-  log_exists: boolean;
-  window_found: boolean;
-  /** Solo lato frontend: errore dell'invoke. */
-  error?: string;
-};
+/** Esito di "Prova aggancio"; l'errore è aggiunto dal frontend nell'invoke. */
+export type EmulatorProbe = BackendEmulatorProbe & { error?: string };
 
 export const EMULATOR_PRESETS: Pick<
   EmulatorConfig,
@@ -183,26 +170,6 @@ export type ToastItem =
   | { kind: "game-completed"; toastId: string; data: GameStatus }
   | { kind: "notice"; toastId: string; data: { title: string; text: string } };
 
-/// Obiettivo non ancora sbloccato, come lo manda il backend (`MissingAchievement`).
-export type MissingAchievement = {
-  id: number;
-  title: string;
-  description: string;
-  points: number;
-  /** URL completo dell'icona; stringa vuota se assente. */
-  badge: string;
-};
-
-/// Scheda del gioco corrente per il pannello (`GameCard` lato Rust).
-export type GameCard = {
-  status: GameStatus;
-  missing: MissingAchievement[];
-  /** Secondi Unix del caricamento del gioco. */
-  started_at: number;
-  /** Obiettivi sbloccati da quando il gioco è stato caricato. */
-  session_unlocks: number;
-};
-
 export type Achievements = {
   queue: ToastItem[];
   add: (item: ToastItem) => void;
@@ -211,5 +178,8 @@ export type Achievements = {
 
 export type AchievementToastProps = Pick<
   Achievement,
-  "title" | "description" | "points" | "badge"
->;
+  "title" | "description" | "points"
+> & {
+  /** Vuoto o assente: il toast usa l'icona generica. */
+  badge?: string | null;
+};

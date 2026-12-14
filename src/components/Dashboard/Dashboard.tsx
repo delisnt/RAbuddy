@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { commands } from "../../bindings";
 import { listen } from "@tauri-apps/api/event";
 import { achievements } from "../../mocks";
 import {
@@ -13,11 +13,6 @@ import { checkTrophy } from "../../utils/utils";
 import Sidebar from "../Sidebar/Sidebar";
 import SettingsPage from "../../pages/SettingsPage";
 import cheevoBadge from "../../assets/cheevo.png";
-
-type CredentialsInfo = {
-  username: string | null;
-  has_api_key: boolean;
-};
 
 const STATUS_DOT: Record<WatcherStatus["kind"], string> = {
   watching: "bg-bar",
@@ -281,7 +276,7 @@ function Dashboard() {
 
     // Gli eventi emessi all'avvio possono arrivare prima di questo listener:
     // chiediamo al backend l'ultimo stato noto e poi continuiamo ad ascoltare.
-    invoke<WatcherStatus[]>("get_watcher_statuses")
+    commands.getWatcherStatuses()
       .then((list) =>
         setWatchStatuses(
           Object.fromEntries(list.map((status) => [status.id, status])),
@@ -300,7 +295,7 @@ function Dashboard() {
   // Storico degli achievement: vive nel backend, così è condiviso tra le
   // finestre e sopravvive all'apertura della dashboard.
   useEffect(() => {
-    invoke<Achievement[]>("get_achievement_history")
+    commands.getAchievementHistory()
       .then(setHistory)
       .catch((err) =>
         console.error("Lettura storico achievement fallita:", err),
@@ -321,7 +316,7 @@ function Dashboard() {
   // così dopo un salvataggio in Impostazioni il banner si aggiorna.
   useEffect(() => {
     if (activeSection !== "dashboard") return;
-    invoke<CredentialsInfo>("get_credentials")
+    commands.getCredentials()
       .then((info) => setHasApiKey(info.has_api_key))
       .catch((err) => console.error("Lettura credenziali fallita:", err));
   }, [activeSection]);
@@ -334,7 +329,7 @@ function Dashboard() {
 
     let cancelled = false;
 
-    invoke<UserStats>("get_user_stats", { force: false })
+    commands.getUserStats(false)
       .then((data) => {
         if (cancelled) return;
         setStats(data);
@@ -354,7 +349,7 @@ function Dashboard() {
   const refreshStats = () => {
     setStatsLoading(true);
     setStatsError(null);
-    invoke<UserStats>("get_user_stats", { force: true })
+    commands.getUserStats(true)
       .then(setStats)
       .catch((err) => {
         console.error("Aggiornamento statistiche fallito:", err);
@@ -364,13 +359,13 @@ function Dashboard() {
   };
 
   const openProfile = () => {
-    invoke("open_ra_profile").catch((err) =>
+    commands.openRaProfile().catch((err) =>
       console.error("Apertura profilo RetroAchievements fallita:", err),
     );
   };
 
   const simulateAchievement = () =>
-    invoke("simulate_achievement", { cheevo: achievements[0] }).catch((err) =>
+    commands.simulateAchievement(achievements[0]).catch((err) =>
       console.error("Simulazione achievement fallita:", err),
     );
 
@@ -384,7 +379,7 @@ function Dashboard() {
   };
 
   const simulateGameStatus = () =>
-    invoke("simulate_game_status", { status: mockStatus }).catch((err) =>
+    commands.simulateGameStatus(mockStatus).catch((err) =>
       console.error("Simulazione stato gioco fallita:", err),
     );
 

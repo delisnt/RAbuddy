@@ -41,7 +41,11 @@ describe("CredentialsForm", () => {
     );
 
     await waitFor(() =>
-      expect(invokeMock).toHaveBeenCalledWith("delete_credentials"),
+      expect(invokeMock).toHaveBeenCalledWith(
+        "delete_credentials",
+        undefined,
+        undefined,
+      ),
     );
     expect(window.confirm).toHaveBeenCalled();
     expect(
@@ -64,7 +68,11 @@ describe("CredentialsForm", () => {
       screen.getByRole("button", { name: "Rimuovi credenziali" }),
     );
 
-    expect(invokeMock).not.toHaveBeenCalledWith("delete_credentials");
+    expect(invokeMock).not.toHaveBeenCalledWith(
+      "delete_credentials",
+      undefined,
+      undefined,
+    );
     expect(screen.getByDisplayValue("mario")).toBeInTheDocument();
   });
 });

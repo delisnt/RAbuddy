@@ -66,8 +66,12 @@ describe("EmulatorSettingsForm", () => {
 
     expect(await screen.findByText(/Log: trovato/)).toBeInTheDocument();
     expect(screen.getByText(/Finestra: non trovata/)).toBeInTheDocument();
-    expect(invokeMock).toHaveBeenCalledWith("probe_emulator", {
-      emulator: retroarch,
-    });
+    expect(invokeMock).toHaveBeenCalledWith(
+      "probe_emulator",
+      {
+        emulator: retroarch,
+      },
+      undefined,
+    );
   });
 });

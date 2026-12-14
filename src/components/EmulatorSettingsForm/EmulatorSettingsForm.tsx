@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { commands } from "../../bindings";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
   EmulatorConfig,
-  EmulatorConfigJson,
   EmulatorProbe,
   EMULATOR_PRESETS,
   EmulatorKind,
@@ -22,7 +21,7 @@ function EmulatorSettingsForm() {
   const [probes, setProbes] = useState<Record<string, EmulatorProbe>>({});
 
   useEffect(() => {
-    invoke<EmulatorConfigJson[]>("get_emulators")
+    commands.getEmulators()
       .then((data) => setEmulators(data.map(emulatorFromJson)))
       .catch((err) => {
         console.error("Errore caricamento emulatori:", err);
@@ -91,7 +90,7 @@ function EmulatorSettingsForm() {
     setDetectMessage(null);
     setDetecting(true);
     try {
-      const detected = await invoke<EmulatorConfigJson[]>("detect_emulators");
+      const detected = await commands.detectEmulators();
       const known = new Set(emulators.map((e) => `${e.kind}|${e.logPath}`));
       const additions = detected
         .map(emulatorFromJson)
@@ -117,9 +116,7 @@ function EmulatorSettingsForm() {
     setProbing((prev) => ({ ...prev, [emu.id]: true }));
     clearProbe(emu.id);
     try {
-      const probe = await invoke<EmulatorProbe>("probe_emulator", {
-        emulator: emulatorToJson(emu),
-      });
+      const probe = await commands.probeEmulator(emulatorToJson(emu));
       setProbes((prev) => ({ ...prev, [emu.id]: probe }));
     } catch (err) {
       console.error("Prova emulatore fallita:", err);
@@ -160,9 +157,7 @@ function EmulatorSettingsForm() {
     }
 
     try {
-      await invoke("save_emulators", {
-        emulators: emulators.map(emulatorToJson),
-      });
+      await commands.saveEmulators(emulators.map(emulatorToJson));
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (err) {

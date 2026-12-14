@@ -57,6 +57,9 @@ segue [SemVer](https://semver.org/lang/it/).
   identità vengono copiati automaticamente, credenziali comprese.
 - Impostazioni dei toast con slider al posto dei campi numerici e anteprima
   sticky con tab Achievement/Stato gioco aggiornata in tempo reale.
+- I tipi TypeScript condivisi con il backend sono generati da Rust in
+  `src/bindings.ts` con `tauri-specta` (comandi compresi): non vanno più
+  allineati a mano con le struct di `src-tauri/src/state.rs`.
 - Interfaccia allineata al tema scuro di RetroAchievements: superfici
   `#1a1a1a`/`#232323`/`#161616`, Verdana, titoli blu con bordo inferiore,
   pulsanti oro su fondo embed, barre blu/oro e badge con bordo da 2px. Restano

@@ -10,6 +10,7 @@ use crate::state::{
     USERNAME_KEY,
 };
 use serde::Serialize;
+use specta::Type;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter};
 use tauri_plugin_opener::OpenerExt;
@@ -55,7 +56,7 @@ pub fn save_credentials(
     Ok(())
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Type)]
 pub struct CredentialsInfo {
     /// Username RetroAchievements salvato, se presente.
     pub username: Option<String>,
@@ -199,7 +200,7 @@ pub fn detect_emulators() -> Vec<EmulatorConfig> {
     config::detect_emulators()
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Type)]
 pub struct EmulatorProbe {
     pub log_path: String,
     pub log_exists: bool,

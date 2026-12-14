@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
-
-type CredentialsInfo = {
-  username: string | null;
-  has_api_key: boolean;
-};
+import { commands } from "../../bindings";
 
 type Feedback = { ok: boolean; text: string };
 
@@ -18,7 +13,7 @@ function CredentialsForm() {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
 
   useEffect(() => {
-    invoke<CredentialsInfo>("get_credentials")
+    commands.getCredentials()
       .then((info) => {
         if (info.username) setUsername(info.username);
         setHasSavedKey(info.has_api_key);
@@ -38,10 +33,7 @@ function CredentialsForm() {
     setVerifying(true);
     try {
       // Campo vuoto = usa la chiave già salvata (lo gestisce il backend).
-      await invoke("verify_credentials", {
-        apiKey: apiKey.trim() || null,
-        username,
-      });
+      await commands.verifyCredentials(apiKey.trim() || null, username);
       setFeedback({ ok: true, text: "Credenziali valide." });
     } catch (err) {
       setFeedback({ ok: false, text: String(err) });
@@ -64,10 +56,7 @@ function CredentialsForm() {
 
     try {
       // Il backend non restituisce mai la chiave salvata: campo vuoto = mantieni quella attuale.
-      await invoke("save_credentials", {
-        apiKey: apiKey.trim() || null,
-        username,
-      });
+      await commands.saveCredentials(apiKey.trim() || null, username);
       if (apiKey.trim()) setHasSavedKey(true);
       setHasSavedCredentials(true);
       setApiKey("");
@@ -86,7 +75,7 @@ function CredentialsForm() {
     if (!window.confirm("Rimuovere username e API key salvati?")) return;
     setFeedback(null);
     try {
-      await invoke("delete_credentials");
+      await commands.deleteCredentials();
       setApiKey("");
       setUsername("");
       setHasSavedKey(false);

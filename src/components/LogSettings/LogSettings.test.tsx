@@ -26,7 +26,11 @@ describe("LogSettings", () => {
     fireEvent.click(screen.getByRole("button", { name: "Apri cartella log" }));
 
     await waitFor(() =>
-      expect(invokeMock).toHaveBeenCalledWith("open_log_folder"),
+      expect(invokeMock).toHaveBeenCalledWith(
+        "open_log_folder",
+        undefined,
+        undefined,
+      ),
     );
   });
 

@@ -115,12 +115,14 @@ build completa dell'app Tauri su Windows.
 
 ```
 src/                    frontend React
+  bindings.ts           generato da Rust: comandi, tipi ed eventi Tauri
   components/           toast, form delle impostazioni, dashboard
   pages/                overlay (toast), pannello di gioco, impostazioni
   hooks/                listener eventi, sincronizzazione impostazioni, timer coda
   store/                stato della coda dei toast (zustand)
 src-tauri/src/          backend Rust
-  lib.rs                run() + setup() + registrazione comandi
+  lib.rs                run() + setup() + avvio
+  bindings.rs           elenco comandi + generazione di src/bindings.ts
   commands.rs           comandi Tauri (invoke dal frontend)
   state.rs              AppState, tipi condivisi, costanti
   config.rs             credenziali/emulatori su store, variabili d'ambiente

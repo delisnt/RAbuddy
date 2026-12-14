@@ -1,3 +1,4 @@
+mod bindings;
 mod commands;
 mod config;
 mod logging;
@@ -27,6 +28,8 @@ const VECCHIA_IDENTIFIER: &str = "com.danie.customRA";
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let builder = bindings::builder();
+
     tauri::Builder::default()
         // Deve essere il primo plugin: blocca la seconda istanza prima che
         // partano watcher e overlay duplicati.
@@ -42,33 +45,7 @@ pub fn run() {
             None,
         ))
         .manage(AppState::default())
-        .invoke_handler(tauri::generate_handler![
-            commands::simulate_achievement,
-            commands::test_achievement,
-            commands::simulate_game_status,
-            commands::simulate_game_completed,
-            commands::save_credentials,
-            commands::delete_credentials,
-            commands::verify_credentials,
-            commands::get_credentials,
-            commands::get_user_stats,
-            commands::open_ra_profile,
-            commands::save_emulators,
-            commands::get_emulators,
-            commands::detect_emulators,
-            commands::probe_emulator,
-            commands::get_watcher_statuses,
-            commands::get_achievement_history,
-            commands::open_log_folder,
-            commands::close_panel,
-            commands::get_panel_auto_open,
-            commands::set_panel_auto_open,
-            commands::get_panel_shortcut,
-            commands::set_panel_shortcut,
-            commands::get_game_card,
-            commands::get_notifications_muted,
-            commands::set_notifications_muted
-        ])
+        .invoke_handler(builder.invoke_handler())
         // Chiudere la finestra la nasconde soltanto: l'app resta nella tray e
         // continua a seguire i log. Per uscire c'è la voce "Esci".
         .on_window_event(|window, event| {

@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { commands } from "../bindings";
 import { achievements } from "../mocks";
 import { GameStatus } from "../types";
 
@@ -18,15 +18,16 @@ const TEST_GAME_STATUS: GameStatus = {
 };
 
 export function sendTestAchievement() {
-  return invoke("test_achievement", { cheevo: achievements[0] });
+  return commands.testAchievement(achievements[0]);
 }
 
 export function sendTestGameStatus() {
-  return invoke("simulate_game_status", { status: TEST_GAME_STATUS });
+  return commands.simulateGameStatus(TEST_GAME_STATUS);
 }
 
 export function sendTestGameCompleted() {
-  return invoke("simulate_game_completed", {
-    status: { ...TEST_GAME_STATUS, unlocked: TEST_GAME_STATUS.total },
+  return commands.simulateGameCompleted({
+    ...TEST_GAME_STATUS,
+    unlocked: TEST_GAME_STATUS.total,
   });
 }

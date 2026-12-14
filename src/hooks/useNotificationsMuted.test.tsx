@@ -32,7 +32,11 @@ describe("useNotificationsMuted", () => {
     renderHook(() => useNotificationsMuted());
 
     await waitFor(() => expect(useStore.getState().muted).toBe(true));
-    expect(invokeMock).toHaveBeenCalledWith("get_notifications_muted");
+    expect(invokeMock).toHaveBeenCalledWith(
+      "get_notifications_muted",
+      undefined,
+      undefined,
+    );
   });
 
   it("segue l'evento del backend", async () => {

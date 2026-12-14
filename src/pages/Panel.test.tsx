@@ -177,18 +177,26 @@ describe("Panel", () => {
       await screen.findByRole("button", { name: "Silenzia notifiche" }),
     );
     await waitFor(() =>
-      expect(invokeMock).toHaveBeenCalledWith("set_notifications_muted", {
-        muted: true,
-      }),
+      expect(invokeMock).toHaveBeenCalledWith(
+        "set_notifications_muted",
+        {
+          muted: true,
+        },
+        undefined,
+      ),
     );
 
     fireEvent.click(
       await screen.findByRole("button", { name: "Riattiva notifiche" }),
     );
     await waitFor(() =>
-      expect(invokeMock).toHaveBeenCalledWith("set_notifications_muted", {
-        muted: false,
-      }),
+      expect(invokeMock).toHaveBeenCalledWith(
+        "set_notifications_muted",
+        {
+          muted: false,
+        },
+        undefined,
+      ),
     );
   });
 
@@ -228,16 +236,28 @@ describe("Panel", () => {
     render(<Panel />);
     fireEvent.keyDown(window, { key: "Escape" });
 
-    expect(invokeMock).toHaveBeenCalledWith("close_panel");
+    expect(invokeMock).toHaveBeenCalledWith(
+      "close_panel",
+      undefined,
+      undefined,
+    );
   });
 
   it("il clic sul velo chiude, quello sulla scheda no", () => {
     render(<Panel />);
     fireEvent.click(screen.getByRole("dialog"));
-    expect(invokeMock).not.toHaveBeenCalledWith("close_panel");
+    expect(invokeMock).not.toHaveBeenCalledWith(
+      "close_panel",
+      undefined,
+      undefined,
+    );
 
     fireEvent.click(screen.getByRole("dialog").parentElement!);
-    expect(invokeMock).toHaveBeenCalledWith("close_panel");
+    expect(invokeMock).toHaveBeenCalledWith(
+      "close_panel",
+      undefined,
+      undefined,
+    );
   });
 
   it("la scheda Toast mostra impostazioni, anteprima e prove", async () => {
@@ -268,23 +288,32 @@ describe("Panel", () => {
       expect(invokeMock).toHaveBeenCalledWith(
         "test_achievement",
         expect.objectContaining({ cheevo: expect.objectContaining({ id: 1 }) }),
+        undefined,
       ),
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Prova stato gioco" }));
     await waitFor(() =>
-      expect(invokeMock).toHaveBeenCalledWith("simulate_game_status", {
-        status: expect.objectContaining({ total: 36 }),
-      }),
+      expect(invokeMock).toHaveBeenCalledWith(
+        "simulate_game_status",
+        {
+          status: expect.objectContaining({ total: 36 }),
+        },
+        undefined,
+      ),
     );
 
     fireEvent.click(
       screen.getByRole("button", { name: "Prova completamento" }),
     );
     await waitFor(() =>
-      expect(invokeMock).toHaveBeenCalledWith("simulate_game_completed", {
-        status: expect.objectContaining({ unlocked: 36 }),
-      }),
+      expect(invokeMock).toHaveBeenCalledWith(
+        "simulate_game_completed",
+        {
+          status: expect.objectContaining({ unlocked: 36 }),
+        },
+        undefined,
+      ),
     );
   });
 
