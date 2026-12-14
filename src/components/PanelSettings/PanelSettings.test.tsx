@@ -68,9 +68,13 @@ describe("PanelSettings", () => {
     fireEvent.click(toggle());
 
     await waitFor(() =>
-      expect(invokeMock).toHaveBeenCalledWith("set_panel_auto_open", {
-        enabled: true,
-      }),
+      expect(invokeMock).toHaveBeenCalledWith(
+        "set_panel_auto_open",
+        {
+          enabled: true,
+        },
+        undefined,
+      ),
     );
     await waitFor(() => expect(toggle()).toBeChecked());
   });
@@ -106,9 +110,13 @@ describe("PanelSettings", () => {
     fireEvent.keyDown(window, { code: "KeyP", ctrlKey: true, shiftKey: true });
 
     await waitFor(() =>
-      expect(invokeMock).toHaveBeenCalledWith("set_panel_shortcut", {
-        shortcut: "Ctrl+Shift+KeyP",
-      }),
+      expect(invokeMock).toHaveBeenCalledWith(
+        "set_panel_shortcut",
+        {
+          shortcut: "Ctrl+Shift+KeyP",
+        },
+        undefined,
+      ),
     );
     expect(await screen.findByText("Ctrl+Shift+P")).toBeInTheDocument();
   });
@@ -145,6 +153,7 @@ describe("PanelSettings", () => {
     expect(invokeMock).not.toHaveBeenCalledWith(
       "set_panel_shortcut",
       expect.anything(),
+      undefined,
     );
   });
 });

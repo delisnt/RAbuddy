@@ -111,9 +111,11 @@ che la scheda di sola lettura è stabile.
 
 ## 5. Qualità e debito tecnico (P1/P2)
 
-- [ ] **Generare i tipi TypeScript dal backend** (M, P1)
-  Oggi `src/types.ts` e `src-tauri/src/state.rs` vanno allineati a mano.
-  Valutare `typeshare` o `tauri-specta`: un solo posto da cui derivano entrambi.
+- [x] **Generare i tipi TypeScript dal backend** (M, P1, fatto)
+  `tauri-specta` elenca i comandi in `src-tauri/src/bindings.rs` e genera
+  `src/bindings.ts` (tipi + `commands`); `src/types.ts` ri-esporta quelli
+  condivisi e tiene solo i tipi del frontend. La CI verifica che il file
+  committato sia aggiornato.
 - [ ] **Copertura test dei watcher** (M, P1)
   Ci sono test su parsing e trigger; mancano casi di rotazione/cambio identità
   del log visti insieme e watcher che riparte dopo il salvataggio.

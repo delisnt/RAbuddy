@@ -5,7 +5,9 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "src-tauri", "node_modules"] },
+  // `bindings.ts` è generato da Rust (vedi src-tauri/src/bindings.rs): non si
+  // corregge a mano, quindi non ha senso applicargli le regole di stile.
+  { ignores: ["dist", "src-tauri", "node_modules", "src/bindings.ts"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

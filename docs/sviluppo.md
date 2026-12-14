@@ -56,9 +56,28 @@ variabili d'ambiente (vedi [backend.md](backend.md#test)).
 **CI**: `.github/workflows/ci.yml` esegue su ogni push/PR `npm ci`,
 `npm run lint`, `typecheck`, `npm test`, `npm run build` su Ubuntu e
 `cargo fmt --check`, `cargo clippy --all-targets -- -D clippy::correctness`,
-`cargo test` su Windows; un job `build` compila l'app con
+`cargo test` su Windows; il job backend controlla anche che `src/bindings.ts`
+sia identico a quello rigenerato dai test. Un job `build` compila l'app con
 `npm run tauri build -- --debug --no-bundle` per intercettare anche i
 disallineamenti di versione tra crate Rust e pacchetti npm.
+
+## Tipi generati
+
+`src/bindings.ts` è generato da `tauri-specta` a partire dai comandi Tauri e
+dai tipi Serde (`src-tauri/src/bindings.rs`): contiene `commands`, gli eventi
+built-in e i tipi condivisi. Si rigenera con `cargo test` (il test
+`bindings::tests::rigenera_i_tipi_del_frontend` riscrive il file); la CI
+fallisce se il file committato è diverso da quello appena generato.
+
+- Per esporre un comando nuovo basta registrarlo in
+  `src-tauri/src/bindings.rs`: comparirà in `commands` con argomenti e
+  risultato tipati.
+- Per un tipo nuovo, aggiungi `#[derive(specta::Type)]` e usalo in una firma di
+  comando o in un campo di un tipo già esportato.
+- Gli interi `i64`/`u64` vanno annotati con `#[specta(type = Number)]`: sono
+  timestamp e contatori, sotto il limite di 2^53 in cui JavaScript resta
+  preciso.
+- `src/bindings.ts` è escluso da ESLint perché generato.
 
 ## Build
 
@@ -120,7 +139,9 @@ Diagnostica → Apri cartella log** (`%LOCALAPPDATA%\com.danie.rabuddy\logs`).
 
 - Testi dell'interfaccia, commenti e messaggi in italiano; identificatori in
   inglese.
-- I tipi condivisi tra Rust e TypeScript vanno tenuti allineati a mano
-  (`src/types.ts` ↔ struct in `src-tauri/src/state.rs`).
+- I tipi che attraversano il confine con il backend si generano da Rust in
+  `src/bindings.ts` (vedi [Tipi generati](#tipi-generati)); in `src/types.ts`
+  restano solo i tipi del frontend e gli alias. Non modificare `src/bindings.ts`
+  a mano.
 - I `serde(rename)` sono necessari: il frontend usa camelCase (`logPath`), le
   API RetroAchievements chiavi maiuscole (`BadgeName`).

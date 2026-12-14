@@ -8,7 +8,8 @@ Il backend sta in `src-tauri/src/` (la `main.rs` chiama solo
 
 ```
 src/
-├── lib.rs                  run() + setup() + invoke_handler
+├── lib.rs                  run() + setup() + avvio
+├── bindings.rs             elenco comandi + generazione di src/bindings.ts
 ├── commands.rs             comandi Tauri invocabili dal frontend
 ├── state.rs                AppState, tipi condivisi, costanti dello store
 ├── config.rs               credenziali/emulatori su plugin-store, env vars
@@ -23,8 +24,8 @@ src/
 ```
 
 Ogni modulo espone solo il necessario (`pub(crate)`); i comandi Tauri sono
-`pub` perché la macro `generate_handler!` deve poterli riferire come
-`commands::nome_comando`.
+`pub` perché `bindings.rs` li raccoglie con `collect_commands!` e da lì Tauri
+registra l'`invoke_handler`.
 
 ## AppState
 

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { commands } from "../bindings";
 import { listen } from "@tauri-apps/api/event";
 import { useStore } from "../store/store";
 
@@ -12,7 +12,7 @@ export function useNotificationsMuted() {
 
   useEffect(() => {
     // Valore iniziale: l'overlay può essere nato dopo che è stato impostato.
-    void invoke<boolean>("get_notifications_muted")
+    void commands.getNotificationsMuted()
       .then(setMuted)
       .catch(() => {});
 

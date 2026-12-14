@@ -9,7 +9,8 @@ src/
 ├── main.tsx                 entry point
 ├── App.tsx                  router (/, /overlay)
 ├── index.css                Tailwind
-├── types.ts                 tipi condivisi
+├── types.ts                 tipi del frontend + alias dei tipi generati
+├── bindings.ts              generato da Rust: comandi, tipi ed eventi Tauri
 ├── mocks.ts                 dati finti per la Dashboard
 ├── assets/                  badge e trofei (bronze/silver/gold/platinum/cheevo)
 ├── constants/

@@ -7,7 +7,7 @@ export const achievements: Achievement[] = [
     description: "Defeat your first enemy",
     points: 10,
     type: "progression",
-    badge: undefined,
+    badge: null,
     game_title: "Mock Game",
   },
   {
@@ -16,7 +16,7 @@ export const achievements: Achievement[] = [
     description: "Complete World 1 under 5 minutes",
     points: 25,
     type: "progression",
-    badge: undefined,
+    badge: null,
     game_title: "Mock Game",
   },
   {
@@ -25,7 +25,7 @@ export const achievements: Achievement[] = [
     description: "Finish a stage without taking damage",
     points: 100,
     type: "missable",
-    badge: undefined,
+    badge: null,
     game_title: "Mock Game",
   },
 ];

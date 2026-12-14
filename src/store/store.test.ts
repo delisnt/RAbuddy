@@ -11,6 +11,8 @@ const achievement: ToastItem = {
     description: "Defeat your first enemy",
     type: "progression",
     points: 10,
+    badge: null,
+    game_title: "Mock Game",
   },
 };
 

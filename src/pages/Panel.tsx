@@ -4,7 +4,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { commands } from "../bindings";
 import { listen } from "@tauri-apps/api/event";
 import { GameCard } from "../types";
 import { formatShortcut } from "../utils/shortcut";
@@ -41,7 +41,7 @@ function Panel() {
   const [testError, setTestError] = useState<string | null>(null);
 
   const refreshCard = useCallback(() => {
-    void invoke<GameCard | null>("get_game_card")
+    void commands.getGameCard()
       .then((value) => setCard(value ?? null))
       .catch((err) => console.error("Lettura scheda gioco fallita:", err));
   }, []);
@@ -66,10 +66,10 @@ function Panel() {
         setTestError(null);
         refreshCard();
         setNow(Date.now());
-        void invoke<string>("get_panel_shortcut")
+        void commands.getPanelShortcut()
           .then(setShortcut)
           .catch(() => {});
-        void invoke<boolean>("get_notifications_muted")
+        void commands.getNotificationsMuted()
           .then(setMuted)
           .catch(() => {});
       }),
@@ -92,7 +92,7 @@ function Panel() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        void invoke("close_panel");
+        void commands.closePanel();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -101,7 +101,7 @@ function Panel() {
 
   const toggleMuted = () => {
     setError(null);
-    invoke("set_notifications_muted", { muted: !muted })
+    commands.setNotificationsMuted(!muted)
       .then(() => setMuted(!muted))
       .catch((err) => {
         console.error("Modifica notifiche fallita:", err);
@@ -150,7 +150,7 @@ function Panel() {
   return (
     <div
       className="flex h-screen w-screen items-center justify-center bg-black/60 p-8"
-      onClick={() => void invoke("close_panel")}
+      onClick={() => void commands.closePanel()}
     >
       <section
         role="dialog"

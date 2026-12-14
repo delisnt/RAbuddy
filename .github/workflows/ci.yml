@@ -35,6 +35,9 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D clippy::correctness
       - run: cargo test
+      # `cargo test` rigenera `src/bindings.ts`: se il file committato è
+      # diverso, il backend è cambiato senza aggiornare il frontend.
+      - run: git diff --exit-code -- ../src/bindings.ts
 
   build:
     runs-on: windows-latest

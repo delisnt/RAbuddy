@@ -8,7 +8,7 @@ use crate::panel;
 use crate::retroachievements::{get_achievement, get_game_progress};
 use crate::state::{
     begin_game_card, clear_game_card, current_credentials, record_unlock, remember_achievement,
-    ActiveGame, AppState, GameStatus, MissingAchievement, WatcherStatus, WindowTarget,
+    ActiveGame, AppState, GameStatus, MissingAchievement, WatcherKind, WatcherStatus, WindowTarget,
 };
 use crate::win32::find_target_window;
 use std::collections::VecDeque;
@@ -53,14 +53,14 @@ fn emit_watcher_status(
     emulator_id: &str,
     emulator: &str,
     log_path: &str,
-    kind: &str,
+    kind: WatcherKind,
     message: String,
 ) {
     let status = WatcherStatus {
         id: emulator_id.to_string(),
         emulator: emulator.to_string(),
         log_path: log_path.to_string(),
-        kind: kind.to_string(),
+        kind,
         message,
     };
 
@@ -95,7 +95,7 @@ fn clear_watcher_error(app: &AppHandle, emulator_id: &str, emulator: &str, log_p
         .lock()
         .unwrap()
         .get(emulator_id)
-        .is_some_and(|status| status.kind == "error");
+        .is_some_and(|status| status.kind == WatcherKind::Error);
 
     if is_error {
         emit_watcher_status(
@@ -103,7 +103,7 @@ fn clear_watcher_error(app: &AppHandle, emulator_id: &str, emulator: &str, log_p
             emulator_id,
             emulator,
             log_path,
-            "watching",
+            WatcherKind::Watching,
             "Monitoraggio attivo".into(),
         );
     }
@@ -253,7 +253,7 @@ fn wait_for_log(
         emulator_id,
         emulator,
         log_path,
-        "waiting",
+        WatcherKind::Waiting,
         format!("Log non trovato: {}", log_path),
     );
     log_line!("Log '{}' non disponibile: attendo che compaia", log_path);
@@ -267,7 +267,7 @@ fn wait_for_log(
                 emulator_id,
                 emulator,
                 log_path,
-                "watching",
+                WatcherKind::Watching,
                 "Monitoraggio attivo".into(),
             );
             log_line!("Log '{}' trovato, avvio il monitoraggio", log_path);
@@ -348,7 +348,7 @@ fn load_game_status(
             emulator_id,
             emulator,
             log_path,
-            "error",
+            WatcherKind::Error,
             "Credenziali RetroAchievements non impostate".into(),
         );
         return fallback();
@@ -373,7 +373,7 @@ fn load_game_status(
                 emulator_id,
                 emulator,
                 log_path,
-                "error",
+                WatcherKind::Error,
                 format!("Errore RetroAchievements: {}", e),
             );
             fallback()
@@ -652,7 +652,7 @@ fn watch_log(
                                             &emulator_id,
                                             &emulator,
                                             &log_path,
-                                            "error",
+                                            WatcherKind::Error,
                                             format!("Errore RetroAchievements: {}", e),
                                         );
                                     }
@@ -664,7 +664,7 @@ fn watch_log(
                                     &emulator_id,
                                     &emulator,
                                     &log_path,
-                                    "error",
+                                    WatcherKind::Error,
                                     "Credenziali RetroAchievements non impostate".into(),
                                 );
                             }
@@ -685,7 +685,7 @@ fn watch_log(
                     &emulator_id,
                     &emulator,
                     &log_path,
-                    "error",
+                    WatcherKind::Error,
                     format!("Errore di lettura del log: {}", e),
                 );
                 // Riapri alla posizione raggiunta, non dall'inizio: rileggere

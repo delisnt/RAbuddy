@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { commands } from "../../bindings";
 
 function LogSettings() {
   const [error, setError] = useState<string | null>(null);
 
   const openLogFolder = () => {
     setError(null);
-    invoke("open_log_folder").catch((err) => {
+    commands.openLogFolder().catch((err) => {
       console.error("Apertura cartella log fallita:", err);
       setError("Impossibile aprire la cartella dei log.");
     });
