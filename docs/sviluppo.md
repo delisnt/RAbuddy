@@ -57,9 +57,11 @@ variabili d'ambiente (vedi [backend.md](backend.md#test)).
 `npm run lint`, `typecheck`, `npm test`, `npm run build` su Ubuntu e
 `cargo fmt --check`, `cargo clippy --all-targets -- -D clippy::correctness`,
 `cargo test` su Windows; il job backend controlla anche che `src/bindings.ts`
-sia identico a quello rigenerato dai test. Un job `build` compila l'app con
+sia identico a quello rigenerato dai test. Il workflow
+`.github/workflows/build.yml` compila l'app con
 `npm run tauri build -- --debug --no-bundle` per intercettare anche i
-disallineamenti di versione tra crate Rust e pacchetti npm.
+disallineamenti di versione tra crate Rust e pacchetti npm, ma solo su push a
+`main` e sulle PR che toccano `src-tauri/`, `package.json` o `package-lock.json`.
 
 ## Tipi generati
 
