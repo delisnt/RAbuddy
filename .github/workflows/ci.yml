@@ -38,20 +38,3 @@ jobs:
       # `cargo test` rigenera `src/bindings.ts`: se il file committato è
       # diverso, il backend è cambiato senza aggiornare il frontend.
       - run: git diff --exit-code -- ../src/bindings.ts
-
-  build:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
-      # Compila davvero l'app: intercetta anche i disallineamenti di versione
-      # tra i crate Rust e i pacchetti npm che il solo `cargo test` non vede.
-      - run: npm ci
-      - run: npm run tauri build -- --debug --no-bundle

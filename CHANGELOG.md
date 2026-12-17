@@ -65,6 +65,8 @@ segue [SemVer](https://semver.org/lang/it/).
   pulsanti oro su fondo embed, barre blu/oro e badge con bordo da 2px. Restano
   la sidebar con stato, il pannello del gioco, i form uniformati e la finestra
   overlay trasparente.
+- CI: la build completa dell'app Tauri gira solo su `main` e sulle PR che
+  toccano `src-tauri/` o le dipendenze npm, non più a ogni push.
 
 ### Sicurezza
 

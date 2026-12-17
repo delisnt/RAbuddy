@@ -108,8 +108,10 @@ cd src-tauri && cargo test      # backend (parsing log, trigger, env vars)
 ```
 
 La CI in `.github/workflows/ci.yml` esegue lint, typecheck, test frontend e
-build su Ubuntu, più `cargo fmt --check`, `cargo clippy`, `cargo test` e una
-build completa dell'app Tauri su Windows.
+build su Ubuntu, più `cargo fmt --check`, `cargo clippy`, `cargo test` e il
+controllo dei tipi generati su Windows; `.github/workflows/build.yml` compila
+l'app Tauri solo su `main` e sulle PR che toccano `src-tauri/` o le dipendenze
+npm.
 
 ## Struttura
 

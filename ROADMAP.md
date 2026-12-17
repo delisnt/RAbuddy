@@ -123,9 +123,10 @@ che la scheda di sola lettura è stabile.
   `prefers-reduced-motion` è rispettato (ingresso, uscita e scorrimento della
   coda, più le animazioni CSS). Resta il controllo del contrasto nei temi dei
   toast.
-- [ ] **Tempi e affidabilità della CI** (S, P2)
-  Il job `build` compila l'app a ogni push: valutare se limitarlo a `main` e
-  alle PR che toccano `src-tauri/` o `package.json`.
+- [x] **Tempi e affidabilità della CI** (S, P2, fatto)
+  Il job `build` è passato in `.github/workflows/build.yml`: gira su push a
+  `main` e sulle PR che toccano `src-tauri/`, `package.json` o
+  `package-lock.json`, non più a ogni push.
 
 ## Ordine consigliato
 
