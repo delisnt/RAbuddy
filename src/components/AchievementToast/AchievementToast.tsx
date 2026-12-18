@@ -39,11 +39,23 @@ function AchievementToast({
       <span className={theme.pointsClass}>{points}G</span>
     ) : theme.pointsMode === "trophy+points" ? (
       <>
-        <img src={trophy} width={trophyWidth} height={trophyHeight} alt="" />
+        <img
+          src={trophy}
+          width={trophyWidth}
+          height={trophyHeight}
+          alt=""
+          className="toast-trophy"
+        />
         <span>{points}</span>
       </>
     ) : (
-      <img src={trophy} width={trophyWidth} height={trophyHeight} alt="" />
+      <img
+        src={trophy}
+        width={trophyWidth}
+        height={trophyHeight}
+        alt=""
+        className="toast-trophy"
+      />
     );
 
   const showMetaPoints =
@@ -63,7 +75,7 @@ function AchievementToast({
             <img
               src={badge || cheevoBadge}
               alt=""
-              className={theme.badge}
+              className={`${theme.badge} toast-pop`}
             />
             {theme.trophyPlacement === "badge" && (
               <span className="pointer-events-none absolute -bottom-[0.3em] -right-[0.3em] flex h-[1.4em] w-[1.4em] items-center justify-center rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.35)] ring-1 ring-black/10">
@@ -72,15 +84,22 @@ function AchievementToast({
                   width={overlayTrophyWidth}
                   height={overlayTrophyHeight}
                   alt=""
+                  className="toast-trophy"
                 />
               </span>
             )}
           </div>
         </div>
         <div className={theme.body}>
-          {theme.label && <span className={theme.labelClass}>{theme.label}</span>}
-          <span className={theme.titleClass}>{title}</span>
-          <div className={theme.metaClass}>
+          {theme.label && (
+            <span className={`${theme.labelClass} toast-reveal toast-reveal-1`}>
+              {theme.label}
+            </span>
+          )}
+          <span className={`${theme.titleClass} toast-reveal toast-reveal-2`}>
+            {title}
+          </span>
+          <div className={`${theme.metaClass} toast-reveal toast-reveal-3`}>
             <span className={theme.descriptionClass}>{description}</span>
             {showMetaPoints && (
               <span className={theme.pointsWrapperClass}>{pointsNode}</span>

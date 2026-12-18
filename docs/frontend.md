@@ -135,13 +135,29 @@ larghezza/altezza e colori dalle impostazioni, oltre all'animazione di
 entrata/uscita (Framer Motion). La direzione dipende dalla posizione scelta:
 il toast entra dal lato in cui appare. Ampiezza, curva e scala vengono invece
 da `TOAST_MOTION` (una firma per stile): PS4 scorre più ampio, PS5 entra
-morbido con una leggera scala, Xbox 360 ha un breve rimbalzo.
-`ToastQueue` usa `AnimatePresence` in `popLayout` con `layout` sulle card:
-quando il toast in testa scade gli altri scorrono su invece di saltare, e gli
-arrivi simultanei sono scaglionati (70 ms l'uno dall'altro, massimo tre).
-`disableEntryAnimation` è usato dalle anteprime statiche; con
-`prefers-reduced-motion` l'animazione diventa una semplice dissolvenza e il
-ritardo di ingresso si azzera.
+morbido con una leggera scala, Xbox 360 ha un breve rimbalzo. Lo stesso
+oggetto definisce la durata dello scatto interno di badge e trofeo
+(`popDuration`); il disegno dello scatto del badge cambia per stile tramite
+`data-toast-style`. `ToastQueue` usa `AnimatePresence`
+in `popLayout` con `layout` sulle card: quando il toast in testa scade gli altri
+scorrono su invece di saltare, e gli arrivi simultanei sono scaglionati (70 ms
+l'uno dall'altro, massimo tre). Il ritardo di ogni card arriva alle animazioni
+CSS interne come `--toast-entry-delay`, quindi badge, trofeo, testi e riflessi
+partono quando la card è arrivata davvero.
+
+Le animazioni di dettaglio stanno in `src/index.css`: il badge fa uno scatto
+(`.toast-pop`) con fotogrammi dedicati per stile — dissolvenza morbida
+(classic), scatto netto con lampo di luminosità (RA), oscillazione inclinata che
+si assesta (PS4), lievitazione con sfocatura (PS5), capriola 3D (Xbox 360) — il
+trofeo del grado un piccolo rimbalzo (`.toast-trophy`),
+etichetta/titolo/dettagli entrano in cascata (`.toast-reveal-1..3`). Oro e
+platino hanno il riflesso diagonale una tantum (`.toast-shine`); al
+completamento del gioco la card manda anche un breve alone col colore d'accento
+(`.toast-complete-glow`) e il platino entra con uno scatto (`.toast-platinum`);
+il badge Hardcore pulsa una volta all'ingresso (`.toast-hardcore-pulse`).
+`disableEntryAnimation` (anteprime statiche) ferma tutte le animazioni interne
+con `.toast-static`; con `prefers-reduced-motion` durata e ritardi si azzerano
+e l'entrata resta una semplice dissolvenza.
 
 Il container calcola variabili CSS usate dai temi: `--toast-pad` (spazio
 orizzontale) e `--toast-badge` (lato del badge), derivate da altezza e font;
@@ -160,10 +176,8 @@ PS4 e PS5 mostrano il trofeo del grado come una piccola medaglia sul badge; lo
 stile Xbox 360 non lo usa e mette il gamerscore a destra.
 
 Al completamento del gioco, `GameStatusToast` sovrappone `platinum.png`
-all'icona (o lo mostra da solo se l'icona manca) e aggiunge un alone alla
-card. Oro e platino hanno un riflesso diagonale una tantum (`.toast-shine`);
-il platino entra con un piccolo scatto (`.toast-platinum`). Entrambe le
-animazioni CSS si spengono con `prefers-reduced-motion`.
+all'icona (o lo mostra da solo se l'icona manca) e aggiunge un alone alla card
+(`completedGlowClass` del tema), oltre alle animazioni descritte sopra.
 
 `ToastQueue` posiziona la pila con `position: fixed` in base a
 `settings.position` (8 posizioni) e a `offsetX`/`offsetY`.

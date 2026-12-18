@@ -161,4 +161,55 @@ describe("AchievementToast", () => {
     );
     expect(badge).toBeGreaterThan(43);
   });
+
+  it("anima badge, trofeo e testo con la firma dello stile", () => {
+    const { container } = render(
+      <AchievementToast
+        {...achievement}
+        settings={settings("ps4")}
+        entryDelay={0.14}
+      />,
+    );
+
+    const toast = container.firstElementChild as HTMLElement;
+    expect(toast).not.toHaveClass("toast-static");
+    expect(toast).toHaveAttribute("data-toast-style", "ps4");
+    // Lo scaglionamento della coda arriva alle animazioni CSS interne.
+    expect(toast.style.getPropertyValue("--toast-entry-delay")).toBe("0.14s");
+    expect(toast.style.getPropertyValue("--toast-pop-duration")).toBe("0.5s");
+    expect(toast.querySelector(".toast-pop")).not.toBeNull();
+    expect(toast.querySelector(".toast-trophy")).not.toBeNull();
+    // Etichetta, titolo e meta.
+    expect(toast.querySelectorAll(".toast-reveal")).toHaveLength(3);
+  });
+
+  it.each<ToastStyleKind>(["classic", "ra", "ps4", "ps5", "xbox360"])(
+    "espone lo stile %s per le animazioni CSS",
+    (style) => {
+      const { container } = render(
+        <AchievementToast
+          {...achievement}
+          settings={settings(style)}
+          disableEntryAnimation
+        />,
+      );
+
+      expect(container.firstElementChild).toHaveAttribute(
+        "data-toast-style",
+        style,
+      );
+    },
+  );
+
+  it("ferma le animazioni interne nelle anteprime statiche", () => {
+    const { container } = render(
+      <AchievementToast
+        {...achievement}
+        settings={settings("ps4")}
+        disableEntryAnimation
+      />,
+    );
+
+    expect(container.firstElementChild).toHaveClass("toast-static");
+  });
 });

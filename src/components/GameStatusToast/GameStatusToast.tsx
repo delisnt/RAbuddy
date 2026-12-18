@@ -38,7 +38,7 @@ function GameStatusToast({
       entryDelay={entryDelay}
     >
       <div
-        className={`${theme.content}${completed ? ` ${theme.completedGlowClass}` : ""}`}
+        className={`${theme.content}${completed ? ` ${theme.completedGlowClass} toast-complete-glow` : ""}`}
         style={{ background: theme.background }}
       >
         {completed && <span aria-hidden="true" className="toast-shine" />}
@@ -46,7 +46,11 @@ function GameStatusToast({
           <div className={theme.badgeWrapper}>
             <div className="relative flex shrink-0 items-center justify-center">
               {game_icon && (
-                <img src={game_icon} alt={game_title} className={theme.badge} />
+                <img
+                  src={game_icon}
+                  alt={game_title}
+                  className={`${theme.badge} toast-pop`}
+                />
               )}
               {completed && (
                 <img
@@ -64,17 +68,23 @@ function GameStatusToast({
         )}
         <div className={theme.body}>
           {(label || hardcore) && (
-            <div className="flex items-center gap-[0.4em] mb-[0.25em]">
+            <div className="flex items-center gap-[0.4em] mb-[0.25em] toast-reveal toast-reveal-1">
               {label && <span className={theme.labelClass}>{label}</span>}
               {hardcore && (
-                <span className={theme.hardcoreClass}>Hardcore</span>
+                <span
+                  className={`${theme.hardcoreClass} toast-hardcore-pulse`}
+                >
+                  Hardcore
+                </span>
               )}
             </div>
           )}
-          <span className={theme.titleClass}>
+          <span className={`${theme.titleClass} toast-reveal toast-reveal-2`}>
             {theme.title(game_title, completed)}
           </span>
-          <span className={theme.subtitleClass}>
+          <span
+            className={`${theme.subtitleClass} toast-reveal toast-reveal-3`}
+          >
             {theme.subtitle(unlocked, total, completed)}
           </span>
         </div>
