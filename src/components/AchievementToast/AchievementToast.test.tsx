@@ -161,4 +161,38 @@ describe("AchievementToast", () => {
     );
     expect(badge).toBeGreaterThan(43);
   });
+
+  it("anima badge, trofeo e testo con la firma dello stile", () => {
+    const { container } = render(
+      <AchievementToast
+        {...achievement}
+        settings={settings("ps4")}
+        entryDelay={0.14}
+      />,
+    );
+
+    const toast = container.firstElementChild as HTMLElement;
+    expect(toast).not.toHaveClass("toast-static");
+    // Lo scaglionamento della coda arriva alle animazioni CSS interne.
+    expect(toast.style.getPropertyValue("--toast-entry-delay")).toBe("0.14s");
+    expect(toast.style.getPropertyValue("--toast-pop-scale")).toBe("0.55");
+    expect(toast.style.getPropertyValue("--toast-pop-rotate")).toBe("-14deg");
+    expect(toast.style.getPropertyValue("--toast-pop-duration")).toBe("0.48s");
+    expect(toast.querySelector(".toast-pop")).not.toBeNull();
+    expect(toast.querySelector(".toast-trophy")).not.toBeNull();
+    // Etichetta, titolo e meta.
+    expect(toast.querySelectorAll(".toast-reveal")).toHaveLength(3);
+  });
+
+  it("ferma le animazioni interne nelle anteprime statiche", () => {
+    const { container } = render(
+      <AchievementToast
+        {...achievement}
+        settings={settings("ps4")}
+        disableEntryAnimation
+      />,
+    );
+
+    expect(container.firstElementChild).toHaveClass("toast-static");
+  });
 });

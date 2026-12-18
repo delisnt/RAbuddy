@@ -172,4 +172,43 @@ describe("GameStatusToast", () => {
 
     expect(container.querySelector("img")).toBeNull();
   });
+
+  it("anima badge, cascata, hardcore e completamento", () => {
+    const { container } = render(
+      <GameStatusToast
+        {...game}
+        unlocked={40}
+        total={40}
+        hardcore
+        completed
+        settings={settings("ps5")}
+        entryDelay={0.07}
+      />,
+    );
+
+    const toast = container.firstElementChild as HTMLElement;
+    expect(toast).not.toHaveClass("toast-static");
+    expect(toast.style.getPropertyValue("--toast-entry-delay")).toBe("0.07s");
+    expect(toast.style.getPropertyValue("--toast-pop-scale")).toBe("0.68");
+    expect(toast.style.getPropertyValue("--toast-pop-rotate")).toBe("-6deg");
+    expect(toast.querySelector(".toast-pop")).not.toBeNull();
+    // Etichetta, titolo e sottotitolo.
+    expect(toast.querySelectorAll(".toast-reveal")).toHaveLength(3);
+    expect(toast.querySelector(".toast-complete-glow")).not.toBeNull();
+    expect(toast.querySelector(".toast-hardcore-pulse")).not.toBeNull();
+  });
+
+  it("ferma le animazioni interne nelle anteprime statiche", () => {
+    const { container } = render(
+      <GameStatusToast
+        {...game}
+        hardcore
+        settings={settings("classic")}
+        disableEntryAnimation
+      />,
+    );
+
+    expect(container.firstElementChild).toHaveClass("toast-static");
+    expect(container.querySelector(".toast-hardcore-pulse")).not.toBeNull();
+  });
 });

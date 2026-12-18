@@ -63,6 +63,8 @@ function AchievementToastContainer({
   );
 
   const colors = resolveToastColors(settings);
+  const motionSpec = TOAST_MOTION[settings.style] ?? TOAST_MOTION.classic;
+  const delay = reduceMotion ? 0 : entryDelay;
 
   const style = {
     width: settings.width,
@@ -73,15 +75,19 @@ function AchievementToastContainer({
     "--toast-bg": colors.backgroundColor,
     "--toast-text": colors.textColor,
     "--toast-accent": colors.accentColor,
+    // Attese e scatto interno leggono queste variabili dalle animazioni CSS:
+    // così seguono lo scaglionamento della coda e la firma dello stile.
+    "--toast-entry-delay": `${delay}s`,
+    "--toast-pop-scale": `${motionSpec.popScale}`,
+    "--toast-pop-rotate": `${motionSpec.popRotate}deg`,
+    "--toast-pop-duration": `${motionSpec.popDuration}s`,
   } as React.CSSProperties;
 
-  const motionSpec = TOAST_MOTION[settings.style] ?? TOAST_MOTION.classic;
   const direction = getSlideVector(settings.position);
   const offscreen = {
     x: direction.x * motionSpec.distance,
     y: direction.y * motionSpec.distance,
   };
-  const delay = reduceMotion ? 0 : entryDelay;
 
   const initial = disableEntryAnimation
     ? false
@@ -93,6 +99,8 @@ function AchievementToastContainer({
     <motion.div
       ref={ref}
       layout={!reduceMotion}
+      // Anteprime statiche (Impostazioni, pannello): fermi anche i pop interni.
+      className={disableEntryAnimation ? "toast-static" : undefined}
       initial={initial}
       animate={{ x: 0, y: 0, scale: 1, opacity: 1 }}
       exit={

@@ -38,8 +38,12 @@ function NoticeToast({
     >
       <div className={theme.content} style={{ background: theme.background }}>
         <div className={theme.body}>
-          <span className={theme.titleClass}>{title}</span>
-          <span className={theme.subtitleClass}>{text}</span>
+          <span className={`${theme.titleClass} toast-reveal toast-reveal-1`}>
+            {title}
+          </span>
+          <span className={`${theme.subtitleClass} toast-reveal toast-reveal-2`}>
+            {text}
+          </span>
         </div>
       </div>
     </AchievementToastContainer>
