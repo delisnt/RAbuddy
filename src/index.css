@@ -194,27 +194,69 @@
  * stile (`--toast-pop-scale`, `--toast-pop-rotate`, `--toast-pop-duration`).
  * Le anteprime statiche hanno `.toast-static` sul container: animazioni spente. */
 
-/* Il badge compare con uno scatto, come una medaglia appena sbloccata. */
+/* Il badge compare con uno scatto diverso per stile:
+ * classic   dissolvenza morbida, senza rimbalzo
+ * ra        scatto netto con sovraccarico e lampo di luminosità
+ * ps4       oscillazione inclinata che si assesta
+ * ps5       lievitazione morbida con sfocatura che si scioglie
+ * xbox360   capriola 3D con rimbalzo */
 .toast-pop {
-  animation: toast-pop var(--toast-pop-duration, 0.42s)
-    calc(var(--toast-entry-delay, 0s) + 0.04s)
-    cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-duration: var(--toast-pop-duration, 0.45s);
+  animation-delay: calc(var(--toast-entry-delay, 0s) + 0.04s);
+  animation-fill-mode: backwards;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes toast-pop {
-  0% {
-    opacity: 0;
-    transform: scale(var(--toast-pop-scale, 0.6))
-      rotate(var(--toast-pop-rotate, -8deg));
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.06) rotate(0deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
+[data-toast-style="classic"] .toast-pop {
+  animation-name: toast-pop-classic;
+}
+
+[data-toast-style="ra"] .toast-pop {
+  animation-name: toast-pop-ra;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+[data-toast-style="ps4"] .toast-pop {
+  animation-name: toast-pop-ps4;
+}
+
+[data-toast-style="ps5"] .toast-pop {
+  animation-name: toast-pop-ps5;
+}
+
+[data-toast-style="xbox360"] .toast-pop {
+  animation-name: toast-pop-xbox360;
+}
+
+@keyframes toast-pop-classic {
+  0% { opacity: 0; transform: scale(0.82); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes toast-pop-ra {
+  0% { opacity: 0; transform: scale(0.55); filter: brightness(1.8); }
+  55% { opacity: 1; transform: scale(1.12); filter: brightness(1.25); }
+  78% { transform: scale(0.97); filter: brightness(1.05); }
+  100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+}
+
+@keyframes toast-pop-ps4 {
+  0% { opacity: 0; transform: scale(0.55) rotate(-18deg); }
+  55% { opacity: 1; transform: scale(1.08) rotate(5deg); }
+  80% { transform: scale(0.98) rotate(-2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes toast-pop-ps5 {
+  0% { opacity: 0; transform: translateY(0.32em) scale(0.85); filter: blur(4px); }
+  60% { opacity: 1; transform: translateY(-0.07em) scale(1.03); filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes toast-pop-xbox360 {
+  0% { opacity: 0; transform: perspective(240px) rotateY(80deg) scale(0.7); }
+  60% { opacity: 1; transform: perspective(240px) rotateY(-12deg) scale(1.08); }
+  100% { opacity: 1; transform: perspective(240px) rotateY(0deg) scale(1); }
 }
 
 /* Il trofeo del grado fa un piccolo rimbalzo, un attimo dopo il badge. */

@@ -188,9 +188,9 @@ describe("GameStatusToast", () => {
 
     const toast = container.firstElementChild as HTMLElement;
     expect(toast).not.toHaveClass("toast-static");
+    expect(toast).toHaveAttribute("data-toast-style", "ps5");
     expect(toast.style.getPropertyValue("--toast-entry-delay")).toBe("0.07s");
-    expect(toast.style.getPropertyValue("--toast-pop-scale")).toBe("0.68");
-    expect(toast.style.getPropertyValue("--toast-pop-rotate")).toBe("-6deg");
+    expect(toast.style.getPropertyValue("--toast-pop-duration")).toBe("0.55s");
     expect(toast.querySelector(".toast-pop")).not.toBeNull();
     // Etichetta, titolo e sottotitolo.
     expect(toast.querySelectorAll(".toast-reveal")).toHaveLength(3);

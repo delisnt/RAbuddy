@@ -46,11 +46,12 @@ segue [SemVer](https://semver.org/lang/it/).
   la sessione dal fondo del log. Dashboard, scheda e pannello funzionano subito,
   senza toast per gli sblocchi già avvenuti e senza nascondere la finestra
   principale.
-- Animazioni dei toast: il badge entra con uno scatto diverso per stile, il
-  trofeo del grado fa un piccolo rimbalzo, i testi entrano in cascata, il
-  completamento manda un breve alone del colore d'accento e il badge Hardcore
-  pulsa all'ingresso. Le animazioni interne seguono lo scaglionamento della
-  coda, si spengono nelle anteprime statiche e rispettano
+- Animazioni dei toast: il badge entra con uno scatto diverso per stile
+  (dissolvenza morbida, scatto netto, oscillazione, lievitazione con sfocatura,
+  capriola 3D), il trofeo del grado fa un piccolo rimbalzo, i testi entrano in
+  cascata, il completamento manda un breve alone del colore d'accento e il badge
+  Hardcore pulsa all'ingresso. Le animazioni interne seguono lo scaglionamento
+  della coda, si spengono nelle anteprime statiche e rispettano
   `prefers-reduced-motion`.
 
 ### Modificato

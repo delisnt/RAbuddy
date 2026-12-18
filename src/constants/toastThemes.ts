@@ -63,11 +63,7 @@ export type ToastMotion = {
   duration: number;
   exitDuration: number;
   ease: [number, number, number, number];
-  /** Scatto del badge e del trofeo all'ingresso: scala di partenza. */
-  popScale: number;
-  /** Inclinazione di partenza dello scatto, in gradi. */
-  popRotate: number;
-  /** Durata dello scatto di badge e trofeo. */
+  /** Durata dello scatto di badge e trofeo (i fotogrammi dipendono dallo stile). */
   popDuration: number;
 };
 
@@ -78,9 +74,7 @@ export const TOAST_MOTION: Record<ToastStyleKind, ToastMotion> = {
     duration: 0.28,
     exitDuration: 0.18,
     ease: [0.16, 1, 0.3, 1],
-    popScale: 0.82,
-    popRotate: -3,
-    popDuration: 0.34,
+    popDuration: 0.32,
   },
   ra: {
     distance: 24,
@@ -88,9 +82,7 @@ export const TOAST_MOTION: Record<ToastStyleKind, ToastMotion> = {
     duration: 0.3,
     exitDuration: 0.2,
     ease: [0.16, 1, 0.3, 1],
-    popScale: 0.8,
-    popRotate: 0,
-    popDuration: 0.34,
+    popDuration: 0.36,
   },
   ps4: {
     distance: 56,
@@ -98,9 +90,7 @@ export const TOAST_MOTION: Record<ToastStyleKind, ToastMotion> = {
     duration: 0.38,
     exitDuration: 0.24,
     ease: [0.22, 1, 0.36, 1],
-    popScale: 0.55,
-    popRotate: -14,
-    popDuration: 0.48,
+    popDuration: 0.5,
   },
   ps5: {
     distance: 32,
@@ -108,9 +98,7 @@ export const TOAST_MOTION: Record<ToastStyleKind, ToastMotion> = {
     duration: 0.42,
     exitDuration: 0.26,
     ease: [0.22, 1, 0.36, 1],
-    popScale: 0.68,
-    popRotate: -6,
-    popDuration: 0.5,
+    popDuration: 0.55,
   },
   xbox360: {
     distance: 64,
@@ -118,9 +106,7 @@ export const TOAST_MOTION: Record<ToastStyleKind, ToastMotion> = {
     duration: 0.3,
     exitDuration: 0.2,
     ease: [0.34, 1.56, 0.64, 1],
-    popScale: 0.5,
-    popRotate: 12,
-    popDuration: 0.44,
+    popDuration: 0.45,
   },
 };
 

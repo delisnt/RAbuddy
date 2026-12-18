@@ -78,8 +78,6 @@ function AchievementToastContainer({
     // Attese e scatto interno leggono queste variabili dalle animazioni CSS:
     // così seguono lo scaglionamento della coda e la firma dello stile.
     "--toast-entry-delay": `${delay}s`,
-    "--toast-pop-scale": `${motionSpec.popScale}`,
-    "--toast-pop-rotate": `${motionSpec.popRotate}deg`,
     "--toast-pop-duration": `${motionSpec.popDuration}s`,
   } as React.CSSProperties;
 
@@ -99,6 +97,7 @@ function AchievementToastContainer({
     <motion.div
       ref={ref}
       layout={!reduceMotion}
+      data-toast-style={settings.style}
       // Anteprime statiche (Impostazioni, pannello): fermi anche i pop interni.
       className={disableEntryAnimation ? "toast-static" : undefined}
       initial={initial}
