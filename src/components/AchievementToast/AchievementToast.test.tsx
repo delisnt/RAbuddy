@@ -179,6 +179,7 @@ describe("AchievementToast", () => {
     expect(toast.style.getPropertyValue("--toast-pop-duration")).toBe("0.5s");
     expect(toast.querySelector(".toast-pop")).not.toBeNull();
     expect(toast.querySelector(".toast-trophy")).not.toBeNull();
+    expect(toast.querySelector(".toast-card")).not.toBeNull();
     // Etichetta, titolo e meta.
     expect(toast.querySelectorAll(".toast-reveal")).toHaveLength(3);
   });

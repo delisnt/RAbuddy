@@ -38,7 +38,7 @@ function GameStatusToast({
       entryDelay={entryDelay}
     >
       <div
-        className={`${theme.content}${completed ? ` ${theme.completedGlowClass} toast-complete-glow` : ""}`}
+        className={`${theme.content} toast-card${completed ? ` ${theme.completedGlowClass} toast-complete-glow` : ""}`}
         style={{ background: theme.background }}
       >
         {completed && <span aria-hidden="true" className="toast-shine" />}
