@@ -51,55 +51,44 @@ export const TOAST_STYLE_COLORS: Record<ToastStyleKind, ToastThemeColors> = {
  * impostazioni salvate prima dell'introduzione di `accentColor`.
  */
 /**
- * Firma di movimento di uno stile. La direzione resta quella della posizione
- * scelta (il toast entra sempre dal lato in cui appare): lo stile cambia
- * ampiezza, curva e scala, così PS4 e PS5 non scivolano allo stesso modo.
+ * Firma di movimento di uno stile. Il pop della card cambia coreografia per
+ * stile in `AchievementToastContainer`: classic sale, RA scatta, PS4 scivola
+ * inclinata, PS5 emerge dalla sfocatura, Xbox 360 rimbalza. Qui restano durate
+ * ed uscita; i dettagli interni (badge, trofeo, testi) sono in `index.css`.
  */
 export type ToastMotion = {
-  /** Spostamento iniziale in px, moltiplicato per la direzione della posizione. */
-  distance: number;
-  /** Scala iniziale; torna a 1 in entrata. */
-  scale: number;
+  /** Durata del pop della card. */
   duration: number;
   exitDuration: number;
-  ease: [number, number, number, number];
+  /** Durata dello scatto di badge e trofeo (i fotogrammi dipendono dallo stile). */
+  popDuration: number;
 };
 
 export const TOAST_MOTION: Record<ToastStyleKind, ToastMotion> = {
   classic: {
-    distance: 8,
-    scale: 0.98,
-    duration: 0.28,
+    duration: 0.26,
     exitDuration: 0.18,
-    ease: [0.16, 1, 0.3, 1],
+    popDuration: 0.32,
   },
   ra: {
-    distance: 24,
-    scale: 1,
-    duration: 0.3,
+    duration: 0.24,
     exitDuration: 0.2,
-    ease: [0.16, 1, 0.3, 1],
+    popDuration: 0.36,
   },
   ps4: {
-    distance: 56,
-    scale: 1,
     duration: 0.38,
     exitDuration: 0.24,
-    ease: [0.22, 1, 0.36, 1],
+    popDuration: 0.5,
   },
   ps5: {
-    distance: 32,
-    scale: 0.96,
-    duration: 0.42,
+    duration: 0.5,
     exitDuration: 0.26,
-    ease: [0.22, 1, 0.36, 1],
+    popDuration: 0.55,
   },
   xbox360: {
-    distance: 64,
-    scale: 1,
-    duration: 0.3,
+    duration: 0.42,
     exitDuration: 0.2,
-    ease: [0.34, 1.56, 0.64, 1],
+    popDuration: 0.5,
   },
 };
 
@@ -182,7 +171,7 @@ export const ACHIEVEMENT_THEMES: Record<ToastStyleKind, AchievementTheme> = {
   },
   ps4: {
     content:
-      "relative flex items-center w-full h-full overflow-hidden rounded-[3px] border-l-[3px] border-[var(--toast-accent)] text-[var(--toast-text)] ring-1 ring-inset ring-white/10 shadow-[0_14px_32px_-14px_rgba(0,0,0,0.9)]",
+      "relative flex items-center w-full h-full overflow-hidden rounded-[3px] text-[var(--toast-text)] ring-1 ring-inset ring-white/10 shadow-[0_14px_32px_-14px_rgba(0,0,0,0.9)]",
     background:
       "linear-gradient(100deg, color-mix(in srgb, var(--toast-bg), white 12%) 0%, var(--toast-bg) 100%)",
     badgeWrapper: "flex items-center justify-center shrink-0 pl-[var(--toast-pad)]",
@@ -331,7 +320,7 @@ export const GAME_STATUS_THEMES: Record<ToastStyleKind, GameStatusTheme> = {
   },
   ps4: {
     content:
-      "relative flex items-center w-full h-full overflow-hidden rounded-[3px] border-l-[3px] border-[var(--toast-accent)] text-[var(--toast-text)] ring-1 ring-inset ring-white/10 shadow-[0_14px_32px_-14px_rgba(0,0,0,0.9)]",
+      "relative flex items-center w-full h-full overflow-hidden rounded-[3px] text-[var(--toast-text)] ring-1 ring-inset ring-white/10 shadow-[0_14px_32px_-14px_rgba(0,0,0,0.9)]",
     background:
       "linear-gradient(100deg, color-mix(in srgb, var(--toast-bg), white 12%) 0%, var(--toast-bg) 100%)",
     badgeWrapper: "flex items-center justify-center shrink-0 pl-[var(--toast-pad)]",

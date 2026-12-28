@@ -131,17 +131,34 @@ Aggiungere uno stile significa aggiungere una voce alla tabella, non un nuovo
 componente.
 
 `AchievementToastContainer` è il wrapper comune: applica font,
-larghezza/altezza e colori dalle impostazioni, oltre all'animazione di
-entrata/uscita (Framer Motion). La direzione dipende dalla posizione scelta:
-il toast entra dal lato in cui appare. Ampiezza, curva e scala vengono invece
-da `TOAST_MOTION` (una firma per stile): PS4 scorre più ampio, PS5 entra
-morbido con una leggera scala, Xbox 360 ha un breve rimbalzo.
-`ToastQueue` usa `AnimatePresence` in `popLayout` con `layout` sulle card:
-quando il toast in testa scade gli altri scorrono su invece di saltare, e gli
-arrivi simultanei sono scaglionati (70 ms l'uno dall'altro, massimo tre).
-`disableEntryAnimation` è usato dalle anteprime statiche; con
-`prefers-reduced-motion` l'animazione diventa una semplice dissolvenza e il
-ritardo di ingresso si azzera.
+larghezza/altezza e colori dalle impostazioni e gestisce il pop della card e
+l'uscita (Framer Motion). Ogni stile ha una coreografia di ingresso diversa:
+classic sale di 6 px e scala da 0.96, RA scatta dall'alto a step (`steps`),
+PS4 scivola inclinata dal lato della posizione, PS5 emerge da una sfocatura,
+Xbox 360 arriva dal lato con rimbalzo; PS4 e Xbox 360 seguono la direzione
+della posizione scelta, gli altri hanno un ingresso proprio. `TOAST_MOTION`
+tiene durata, uscita e `popDuration` per stile; il dettaglio interno cambia con
+`data-toast-style` sul container. `ToastQueue` usa `AnimatePresence`
+in `popLayout` con `layout` sulle card: quando il toast in testa scade gli altri
+scorrono su invece di saltare, e gli arrivi simultanei sono scaglionati (70 ms
+l'uno dall'altro, massimo tre). Il ritardo di ogni card arriva alle animazioni
+CSS interne come `--toast-entry-delay`, quindi badge, trofeo, testi e riflessi
+partono quando la card è arrivata davvero.
+
+Le animazioni di dettaglio stanno in `src/index.css`: il badge fa uno scatto
+diverso per stile (`.toast-pop`: scala con rimbalzo, clip a step, oscillazione
+inclinata, scala morbida, capriola 3D), PS4 ha una barra d'accento che cresce
+dall'alto (`.toast-card::before`), il trofeo del grado rimbalza solo su PS4/PS5
+(`.toast-trophy`), etichetta/titolo/dettagli entrano in cascata con tempi e
+curve per stile (`.toast-reveal-1..3`: dissolvenza, clip da sinistra a step,
+scivolamento da sinistra, salita morbida, rimbalzo). Oro e platino hanno il
+riflesso diagonale una tantum (`.toast-shine`); al completamento del gioco la
+card manda anche un breve alone col colore d'accento (`.toast-complete-glow`) e
+il platino entra con uno scatto (`.toast-platinum`); il badge Hardcore pulsa
+una volta all'ingresso (`.toast-hardcore-pulse`). `disableEntryAnimation`
+(anteprime statiche) ferma tutte le animazioni interne con `.toast-static`; con
+`prefers-reduced-motion` durata e ritardi si azzerano e l'entrata resta una
+semplice dissolvenza.
 
 Il container calcola variabili CSS usate dai temi: `--toast-pad` (spazio
 orizzontale) e `--toast-badge` (lato del badge), derivate da altezza e font;
@@ -160,10 +177,8 @@ PS4 e PS5 mostrano il trofeo del grado come una piccola medaglia sul badge; lo
 stile Xbox 360 non lo usa e mette il gamerscore a destra.
 
 Al completamento del gioco, `GameStatusToast` sovrappone `platinum.png`
-all'icona (o lo mostra da solo se l'icona manca) e aggiunge un alone alla
-card. Oro e platino hanno un riflesso diagonale una tantum (`.toast-shine`);
-il platino entra con un piccolo scatto (`.toast-platinum`). Entrambe le
-animazioni CSS si spengono con `prefers-reduced-motion`.
+all'icona (o lo mostra da solo se l'icona manca) e aggiunge un alone alla card
+(`completedGlowClass` del tema), oltre alle animazioni descritte sopra.
 
 `ToastQueue` posiziona la pila con `position: fixed` in base a
 `settings.position` (8 posizioni) e a `offsetX`/`offsetY`.

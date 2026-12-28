@@ -188,6 +188,362 @@
   }
 }
 
+/* Animazioni dei toast.
+ * Il pop della card cambia stile in `AchievementToastContainer`; qui stanno i
+ * dettagli interni, con fotogrammi dedicati per ogni stile (`data-toast-style`).
+ * Partono dopo lo scivolamento della card (`--toast-entry-delay`, impostato dal
+ * container: segue lo scaglionamento della coda); la durata di badge e trofeo è
+ * `--toast-pop-duration`. Le anteprime statiche hanno `.toast-static` sul
+ * container: animazioni spente. */
+
+/* ---------- PS4: barra d'accento che cresce dall'alto ---------- */
+[data-toast-style="ps4"] .toast-card {
+  padding-left: 3px;
+}
+
+[data-toast-style="ps4"] .toast-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--toast-accent);
+  transform-origin: 50% 0;
+  pointer-events: none;
+  animation: toast-bar 0.28s var(--toast-entry-delay, 0s) ease-out backwards;
+}
+
+@keyframes toast-bar {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* ---------- Badge: uno scatto per stile ----------
+ * classic   scatto semplice
+ * ra        a step, con clip dall'alto
+ * ps4       oscillazione inclinata che si assesta
+ * ps5       scala morbida, senza rotazione
+ * xbox360   capriola 3D */
+.toast-pop {
+  animation-duration: var(--toast-pop-duration, 0.45s);
+  animation-delay: calc(var(--toast-entry-delay, 0s) + 0.04s);
+  animation-fill-mode: backwards;
+}
+
+[data-toast-style="classic"] .toast-pop {
+  animation-name: toast-pop-classic;
+  animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-toast-style="ra"] .toast-pop {
+  animation-name: toast-pop-ra;
+  animation-timing-function: steps(4, end);
+}
+
+[data-toast-style="ps4"] .toast-pop {
+  animation-name: toast-pop-ps4;
+  animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-toast-style="ps5"] .toast-pop {
+  animation-name: toast-pop-ps5;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-toast-style="xbox360"] .toast-pop {
+  animation-name: toast-pop-xbox360;
+  animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes toast-pop-classic {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes toast-pop-ra {
+  from {
+    opacity: 0;
+    transform: scale(0.45) translateY(-5px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes toast-pop-ps4 {
+  0% {
+    opacity: 0;
+    transform: translate(-4px, 3px) scale(0.5) rotate(-18deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes toast-pop-ps5 {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes toast-pop-xbox360 {
+  0% {
+    opacity: 0;
+    transform: perspective(260px) rotateY(-90deg) scale(0.85);
+  }
+  60% {
+    opacity: 1;
+    transform: perspective(260px) rotateY(12deg) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(260px) rotateY(0deg) scale(1);
+  }
+}
+
+/* ---------- Trofeo del grado ---------- */
+.toast-trophy {
+  animation-duration: var(--toast-pop-duration, 0.42s);
+  animation-delay: calc(var(--toast-entry-delay, 0s) + 0.12s);
+  animation-fill-mode: backwards;
+  animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Classic e RA non hanno un pop separato: il trofeo arriva col testo. */
+[data-toast-style="classic"] .toast-trophy,
+[data-toast-style="ra"] .toast-trophy,
+[data-toast-style="xbox360"] .toast-trophy {
+  animation-name: none;
+}
+
+[data-toast-style="ps4"] .toast-trophy {
+  animation-name: toast-trophy-ps4;
+  animation-delay: calc(var(--toast-entry-delay, 0s) + 0.16s);
+}
+
+[data-toast-style="ps5"] .toast-trophy {
+  animation-name: toast-trophy-ps5;
+  animation-delay: calc(var(--toast-entry-delay, 0s) + 0.16s);
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes toast-trophy-ps4 {
+  0% {
+    opacity: 0;
+    transform: scale(0.1) rotate(-60deg) translateY(-2px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.22) rotate(10deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes toast-trophy-ps5 {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- Etichetta, titolo e dettagli in cascata per stile ---------- */
+.toast-reveal {
+  animation-delay: calc(
+    var(--toast-entry-delay, 0s) + var(--toast-reveal-delay, 0s)
+  );
+  animation-fill-mode: backwards;
+}
+
+[data-toast-style="classic"] .toast-reveal {
+  animation-name: toast-reveal-classic;
+  animation-duration: 0.22s;
+  animation-timing-function: ease-out;
+}
+
+[data-toast-style="classic"] .toast-reveal-1 {
+  --toast-reveal-delay: 0.04s;
+}
+
+[data-toast-style="classic"] .toast-reveal-2 {
+  --toast-reveal-delay: 0.06s;
+}
+
+[data-toast-style="classic"] .toast-reveal-3 {
+  --toast-reveal-delay: 0.09s;
+}
+
+[data-toast-style="ra"] .toast-reveal {
+  animation-name: toast-reveal-ra;
+  animation-duration: 0.34s;
+  animation-timing-function: steps(8, end);
+}
+
+[data-toast-style="ra"] .toast-reveal-1 {
+  --toast-reveal-delay: 0.06s;
+}
+
+[data-toast-style="ra"] .toast-reveal-2 {
+  --toast-reveal-delay: 0.16s;
+}
+
+[data-toast-style="ra"] .toast-reveal-3 {
+  --toast-reveal-delay: 0.3s;
+}
+
+[data-toast-style="ps4"] .toast-reveal {
+  animation-name: toast-reveal-ps4;
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-toast-style="ps4"] .toast-reveal-1 {
+  --toast-reveal-delay: 0.06s;
+}
+
+[data-toast-style="ps4"] .toast-reveal-2 {
+  --toast-reveal-delay: 0.11s;
+}
+
+[data-toast-style="ps4"] .toast-reveal-3 {
+  --toast-reveal-delay: 0.16s;
+}
+
+[data-toast-style="ps5"] .toast-reveal {
+  animation-name: toast-reveal-ps5;
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-toast-style="ps5"] .toast-reveal-1 {
+  --toast-reveal-delay: 0.1s;
+}
+
+[data-toast-style="ps5"] .toast-reveal-2 {
+  --toast-reveal-delay: 0.16s;
+}
+
+[data-toast-style="ps5"] .toast-reveal-3 {
+  --toast-reveal-delay: 0.22s;
+}
+
+[data-toast-style="xbox360"] .toast-reveal {
+  animation-name: toast-reveal-xbox360;
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-toast-style="xbox360"] .toast-reveal-1 {
+  --toast-reveal-delay: 0.06s;
+}
+
+[data-toast-style="xbox360"] .toast-reveal-2 {
+  --toast-reveal-delay: 0.1s;
+}
+
+[data-toast-style="xbox360"] .toast-reveal-3 {
+  --toast-reveal-delay: 0.14s;
+}
+
+@keyframes toast-reveal-classic {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-reveal-ra {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes toast-reveal-ps4 {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toast-reveal-ps5 {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-reveal-xbox360 {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Riflesso una tantum di oro e platino: attraversa la card una sola volta. */
 .toast-shine {
   position: absolute;
@@ -201,7 +557,8 @@
     transparent 62%
   );
   transform: translateX(-140%) rotate(18deg);
-  animation: toast-shine 0.7s 0.15s ease-out both;
+  animation: toast-shine 0.7s calc(var(--toast-entry-delay, 0s) + 0.15s)
+    ease-out both;
 }
 
 @keyframes toast-shine {
@@ -212,7 +569,8 @@
 
 /* Il platino entra con un piccolo scatto, come una medaglia appena sbloccata. */
 .toast-platinum {
-  animation: toast-platinum-pop 0.5s 0.1s
+  animation: toast-platinum-pop 0.5s
+    calc(var(--toast-entry-delay, 0s) + 0.1s)
     cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
@@ -227,12 +585,58 @@
   }
 }
 
+/* Al completamento la card manda un breve alone del colore d'accento. */
+.toast-complete-glow {
+  animation: toast-complete-glow 0.9s
+    calc(var(--toast-entry-delay, 0s) + 0.12s) ease-out;
+}
+
+@keyframes toast-complete-glow {
+  0%,
+  100% {
+    filter: none;
+  }
+  35% {
+    filter: drop-shadow(
+      0 0 12px color-mix(in srgb, var(--toast-accent), transparent 25%)
+    );
+  }
+}
+
+/* Il badge Hardcore pulsa una volta all'ingresso del toast. */
+.toast-hardcore-pulse {
+  animation: toast-hardcore-pulse 0.7s
+    calc(var(--toast-entry-delay, 0s) + 0.22s) ease-out;
+}
+
+@keyframes toast-hardcore-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.75);
+  }
+  100% {
+    box-shadow: 0 0 0 4px rgba(211, 47, 47, 0);
+  }
+}
+
+.toast-static .toast-pop,
+.toast-static .toast-trophy,
+.toast-static .toast-reveal,
+.toast-static .toast-shine,
+.toast-static .toast-platinum,
+.toast-static .toast-complete-glow,
+.toast-static .toast-hardcore-pulse,
+.toast-static .toast-card::before {
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
   }
 }
