@@ -192,6 +192,7 @@ describe("GameStatusToast", () => {
     expect(toast.style.getPropertyValue("--toast-entry-delay")).toBe("0.07s");
     expect(toast.style.getPropertyValue("--toast-pop-duration")).toBe("0.55s");
     expect(toast.querySelector(".toast-pop")).not.toBeNull();
+    expect(toast.querySelector(".toast-card")).not.toBeNull();
     // Etichetta, titolo e sottotitolo.
     expect(toast.querySelectorAll(".toast-reveal")).toHaveLength(3);
     expect(toast.querySelector(".toast-complete-glow")).not.toBeNull();

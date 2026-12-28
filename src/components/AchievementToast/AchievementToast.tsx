@@ -68,7 +68,10 @@ function AchievementToast({
       disableEntryAnimation={disableEntryAnimation}
       entryDelay={entryDelay}
     >
-      <div className={theme.content} style={{ background: theme.background }}>
+      <div
+        className={`${theme.content} toast-card`}
+        style={{ background: theme.background }}
+      >
         {showShine && <span aria-hidden="true" className="toast-shine" />}
         <div className={theme.badgeWrapper}>
           <div className="relative shrink-0">

@@ -46,12 +46,13 @@ segue [SemVer](https://semver.org/lang/it/).
   la sessione dal fondo del log. Dashboard, scheda e pannello funzionano subito,
   senza toast per gli sblocchi già avvenuti e senza nascondere la finestra
   principale.
-- Animazioni dei toast: il badge entra con uno scatto diverso per stile
-  (dissolvenza morbida, scatto netto, oscillazione, lievitazione con sfocatura,
-  capriola 3D), il trofeo del grado fa un piccolo rimbalzo, i testi entrano in
-  cascata, il completamento manda un breve alone del colore d'accento e il badge
-  Hardcore pulsa all'ingresso. Le animazioni interne seguono lo scaglionamento
-  della coda, si spengono nelle anteprime statiche e rispettano
+- Animazioni dei toast: ogni stile ha il suo pop — card e badge entrano in modo
+  diverso (classic sale, RetroAchievements a scatti con testi a teletipo, PS4
+  scivola inclinata con barra d'accento, PS5 emerge dalla sfocatura, Xbox 360
+  rimbalza con capriola 3D del badge), il trofeo del grado rimbalza sugli stili
+  console, il completamento manda un breve alone del colore d'accento e il badge
+  Hardcore pulsa all'ingresso. Le animazioni seguono lo scaglionamento della
+  coda, si spengono nelle anteprime statiche e rispettano
   `prefers-reduced-motion`.
 
 ### Modificato

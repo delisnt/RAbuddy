@@ -36,7 +36,10 @@ function NoticeToast({
       disableEntryAnimation={disableEntryAnimation}
       entryDelay={entryDelay}
     >
-      <div className={theme.content} style={{ background: theme.background }}>
+      <div
+        className={`${theme.content} toast-card`}
+        style={{ background: theme.background }}
+      >
         <div className={theme.body}>
           <span className={`${theme.titleClass} toast-reveal toast-reveal-1`}>
             {title}

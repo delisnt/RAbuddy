@@ -38,5 +38,6 @@ describe("NoticeToast", () => {
 
     expect(container.firstElementChild).not.toHaveClass("toast-static");
     expect(container.querySelectorAll(".toast-reveal")).toHaveLength(2);
+    expect(container.querySelector(".toast-card")).not.toBeNull();
   });
 });
